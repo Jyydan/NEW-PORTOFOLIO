@@ -123,7 +123,7 @@ let setupInteractiveEnhancements = () => {};
 
     setupInteractiveEnhancements = () => {
         if (!isTouch) {
-            document.querySelectorAll('a, button, .work-showcase-visual, .archive-row').forEach(el => {
+            document.querySelectorAll('a, button, .work-teaser-card, .archive-row').forEach(el => {
                 if (el.dataset.cursorBound) return;
                 el.dataset.cursorBound = '1';
                 el.addEventListener('mouseenter', onEnter);
@@ -154,7 +154,7 @@ let setupInteractiveEnhancements = () => {};
                 });
             });
         } else if (mobileFocusObs) {
-            document.querySelectorAll('[data-spotlight], .work-showcase-card').forEach(el => {
+            document.querySelectorAll('[data-spotlight], .work-teaser-card').forEach(el => {
                 if (el.dataset.mobileFocusBound) return;
                 el.dataset.mobileFocusBound = '1';
                 mobileFocusObs.observe(el);
@@ -195,7 +195,7 @@ function initScrollTelemetry() {
                 progress.style.transform = `scaleX(${Math.min(sy / maxScroll, 1)})`;
             }
             if (!isTouch && heroVideo && sy < window.innerHeight * 1.2) {
-                heroVideo.style.transform = `translate3d(0, ${sy * 0.22}px, 0) scale(1.03)`;
+                heroVideo.style.transform = `translate3d(0, ${sy * 0.18}px, 0)`;
             }
             ticking = false;
         });
@@ -465,73 +465,53 @@ window.renderProjects = function() {
         rowsHtml += '</div>';
         container.innerHTML = rowsHtml;
     } else {
-        let html = '<div class="works-showcase-list">';
+        // Clean Logo-Only Project Teaser Grid (Zero Empty Side Bars — Full Gallery Opens on Click!)
+        let html = '<div class="works-teaser-grid">';
         items.forEach((p, idx) => {
             const num = String(idx + 1).padStart(2, '0');
-            const isReversed = idx % 2 !== 0 ? 'is-reversed' : '';
             const statusClass = (p.status || 'LIVE').toLowerCase();
-            const stackItems = splitTechStack(p.stack).slice(0, 5)
+            const stackItems = splitTechStack(p.stack).slice(0, 3)
                 .map(s => `<span class="tech-chip">${escapeHtml(s)}</span>`).join('');
-            const topicTags = (p.tags || []).slice(0, 3)
-                .map(t => `<span class="topic-tag">#${escapeHtml(t)}</span>`).join('');
 
-            const visualInner = p.image
-                ? `<img src="${p.image}" alt="" class="work-visual-ambient" aria-hidden="true" loading="lazy">
-                   <img src="${p.image}" alt="${escapeHtml(p.title)}" class="work-visual-img" loading="lazy">`
-                : `<div class="work-visual-monogram">
-                       <span class="monogram-index">${num}</span>
-                       <span class="monogram-letters">${escapeHtml(p.title.slice(0, 3).toUpperCase())}</span>
-                   </div>`;
+            const logoInner = p.image
+                ? `<img src="${p.image}" alt="${escapeHtml(p.title)}" class="work-logo-img" loading="lazy">`
+                : `<div class="work-logo-monogram">${escapeHtml(p.title.slice(0, 2).toUpperCase())}</div>`;
 
-            const liveBtn = p.liveUrl
-                ? `<a href="${escapeHtml(p.liveUrl)}" target="_blank" rel="noopener noreferrer" class="btn-work-ghost" onclick="event.stopPropagation()">
-                       <span>${escapeHtml(I18n.t('works.btnLive'))}</span>
-                       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>
+            const liveQuickBtn = p.liveUrl
+                ? `<a href="${escapeHtml(p.liveUrl)}" target="_blank" rel="noopener noreferrer" class="teaser-live-icon" onclick="event.stopPropagation()" title="${escapeHtml(I18n.t('works.btnLive'))}">
+                       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>
                    </a>`
                 : '';
 
             html += `
-            <article class="work-showcase-card ${isReversed} reveal" data-spotlight data-project-id="${p.id}">
-                <div class="work-showcase-visual" onclick="openFullscreenProject('${p.id}')">
-                    <div class="work-visual-topbar">
-                        <span class="browser-dots"><i></i><i></i><i></i></span>
-                        <span class="visual-cat-tag">${escapeHtml(p.resolvedCategoryLabel)}</span>
+            <article class="work-teaser-card reveal" data-spotlight data-project-id="${p.id}" onclick="openFullscreenProject('${p.id}')">
+                <div class="work-teaser-top">
+                    <div class="work-logo-emblem">
+                        ${logoInner}
                     </div>
-                    <div class="work-visual-stage">
-                        ${visualInner}
-                        <div class="work-visual-hover">
-                            <span class="hover-pill">
-                                <span>${escapeHtml(I18n.t('works.btnCaseStudy'))}</span>
-                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                    <div class="work-teaser-head">
+                        <div class="work-meta-header">
+                            <span class="work-index-num">${num}</span>
+                            <span class="status-pill status-${statusClass}">
+                                <span class="status-dot-mini"></span>
+                                ${escapeHtml(p.resolvedStatusLabel)}
                             </span>
                         </div>
+                        <h3 class="work-teaser-title">${escapeHtml(p.title)}</h3>
+                        <div class="work-teaser-sub">${escapeHtml(p.resolvedCategoryLabel)} · ${escapeHtml(p.resolvedPeriod)}</div>
                     </div>
                 </div>
 
-                <div class="work-showcase-body">
-                    <div class="work-meta-header">
-                        <span class="work-index-num">${num}</span>
-                        <span class="status-pill status-${statusClass}">
-                            <span class="status-dot-mini"></span>
-                            ${escapeHtml(p.resolvedStatusLabel)}
-                        </span>
-                        <span class="work-period-label">${escapeHtml(p.resolvedPeriod)}</span>
-                    </div>
+                <p class="work-teaser-desc">${escapeHtml(p.resolvedDescription)}</p>
 
-                    <h3 class="work-title" onclick="openFullscreenProject('${p.id}')">${escapeHtml(p.title)}</h3>
-                    <div class="work-role-line">${escapeHtml(p.resolvedRole)}</div>
-
-                    <p class="work-desc">${escapeHtml(p.resolvedDescription)}</p>
-
-                    <div class="work-tech-row">${stackItems}</div>
-                    ${topicTags ? `<div class="work-topics-row">${topicTags}</div>` : ''}
-
-                    <div class="work-actions-row">
-                        <button type="button" class="btn-work-primary" onclick="openFullscreenProject('${p.id}')">
+                <div class="work-teaser-footer">
+                    <div class="work-teaser-chips">${stackItems}</div>
+                    <div class="work-teaser-cta">
+                        ${liveQuickBtn}
+                        <span class="teaser-open-pill">
                             <span>${escapeHtml(I18n.t('works.btnCaseStudy'))}</span>
-                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
-                        </button>
-                        ${liveBtn}
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                        </span>
                     </div>
                 </div>
             </article>`;
@@ -630,6 +610,13 @@ window.openFullscreenProject = async function(id) {
     document.getElementById('fs-tags').innerHTML = (p.tags || [])
         .map(t => `<span class="topic-tag">#${escapeHtml(t)}</span>`).join('');
 
+    const logoBadge = document.getElementById('fs-logo-badge');
+    if (logoBadge) {
+        logoBadge.innerHTML = p.image
+            ? `<img src="${p.image}" alt="${escapeHtml(p.title)}">`
+            : `<span class="work-logo-monogram">${escapeHtml(p.title.slice(0, 2).toUpperCase())}</span>`;
+    }
+
     document.getElementById('fs-description').textContent = p.resolvedDescription;
     document.getElementById('fs-meta-cat').textContent = p.resolvedCategoryLabel;
     document.getElementById('fs-meta-period').textContent = p.resolvedPeriod;
@@ -658,7 +645,7 @@ window.openFullscreenProject = async function(id) {
     document.getElementById('fs-links').innerHTML = linksHtml;
 
     stageIndex = 0;
-    stageMediaList = p.image ? [p.image] : [];
+    stageMediaList = [];
     renderStageControls();
 
     const galSection = document.getElementById('fs-gallery-section');
@@ -674,13 +661,13 @@ window.openFullscreenProject = async function(id) {
     const docImages = await DataManager.getProjectGallery(id);
     if (currentOpenProjectId !== id) return;
 
-    const combined = [p.image, ...docImages].filter(Boolean);
-    stageMediaList = combined;
+    const cleanDocs = (docImages || []).filter(Boolean);
+    stageMediaList = cleanDocs;
     renderStageControls();
 
-    if (combined.length > 0) {
+    if (cleanDocs.length > 0) {
         galSection.style.display = 'block';
-        galGrid.innerHTML = combined.map((imgSrc, idx) => `
+        galGrid.innerHTML = cleanDocs.map((imgSrc, idx) => `
             <button type="button" class="fs-gallery-item" onclick="openLightbox(${idx})">
                 <img src="${imgSrc}" alt="${escapeHtml(p.title)} — ${idx + 1}" loading="lazy">
                 <span class="gallery-zoom-badge">${String(idx + 1).padStart(2, '0')}</span>
