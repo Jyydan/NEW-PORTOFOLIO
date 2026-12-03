@@ -4,8 +4,8 @@
 
 const isTouch = window.matchMedia('(pointer: coarse)').matches;
 
-// ─── 1. 3D LIGHTNING / HALILINTAR STORM CANVAS (RESTORED & REFINED) ───
-(function initLightningStormCanvas() {
+// ─── 1. ATMOSPHERIC GENTLE RAIN + 3D HALILINTAR STORM CANVAS ───
+(function initLightningAndRainCanvas() {
     const canvas = document.getElementById('ambient-canvas');
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
@@ -24,9 +24,31 @@ const isTouch = window.matchMedia('(pointer: coarse)').matches;
         if (canvasActive) requestAnimationFrame(render);
     });
 
-    // Ambient glowing energy particles
+    // 1A. Serene Gentle Raindrops ("Hujan Rintik Tenang") + Soft Micro-Ripples
+    const rainCount = isTouch ? 30 : 48;
+    const ripples = [];
+
+    function makeDrop(randomY) {
+        const near = Math.random() > 0.55;
+        const speedY = near ? (4.6 + Math.random() * 2.1) : (2.9 + Math.random() * 1.5);
+        return {
+            x: Math.random() * ((w || 1600) + 120) - 60,
+            y: randomY ? Math.random() * (h || 900) : (-20 - Math.random() * 180),
+            len: near ? (18 + Math.random() * 11) : (10 + Math.random() * 8),
+            vy: speedY,
+            vx: speedY * 0.09, // Calm, soothing diagonal breeze
+            alpha: near ? (0.16 + Math.random() * 0.1) : (0.08 + Math.random() * 0.06),
+            width: near ? 1.15 : 0.75,
+            emeraldTint: Math.random() > 0.72,
+            near
+        };
+    }
+
+    const raindrops = Array.from({ length: rainCount }, () => makeDrop(true));
+
+    // 1B. Ambient glowing energy particles
     const particleColors = ['#00FFA3', '#FF2D9B', '#FFE066', '#00E5FF'];
-    const particleCount = isTouch ? 15 : 22;
+    const particleCount = isTouch ? 12 : 18;
     const particles = Array.from({ length: particleCount }, () => ({
         x: Math.random() * (w || 1600),
         y: Math.random() * (h || 900),
@@ -34,12 +56,12 @@ const isTouch = window.matchMedia('(pointer: coarse)').matches;
         vx: (Math.random() - 0.5) * 0.12,
         vy: -Math.random() * 0.1 - 0.02,
         color: particleColors[Math.floor(Math.random() * particleColors.length)],
-        alpha: Math.random() * 0.22 + 0.06,
+        alpha: Math.random() * 0.2 + 0.05,
         pulse: Math.random() * Math.PI * 2,
         ps: Math.random() * 0.015 + 0.005
     }));
 
-    // Jagged Forked Halilintar / Lightning Bolts
+    // 1C. Jagged Forked Halilintar / Lightning Bolts
     const boltColors = ['#00FFA3', '#00E5FF', '#FF2D9B'];
 
     class LightStreak {
@@ -49,10 +71,9 @@ const isTouch = window.matchMedia('(pointer: coarse)').matches;
         }
         reset() {
             this.active = false;
-            this.timer = Math.random() * 75 + 45;
+            this.timer = Math.random() * 80 + 48;
             this.segments = [];
             this.branches = [];
-            this.originX = 0;
             this.life = 0;
             this.maxLife = 18;
             this.color = boltColors[Math.floor(Math.random() * boltColors.length)];
@@ -73,7 +94,6 @@ const isTouch = window.matchMedia('(pointer: coarse)').matches;
             this.segments = [];
             this.branches = [];
 
-            // On Hero view, strike on the left/right flanks so Jayyid's portrait stays clear
             let x;
             if (window.scrollY < h * 0.65) {
                 x = Math.random() < 0.5
@@ -82,7 +102,6 @@ const isTouch = window.matchMedia('(pointer: coarse)').matches;
             } else {
                 x = w * (0.06 + Math.random() * 0.88);
             }
-            this.originX = x;
 
             let y = 0;
             const steps = 8;
@@ -93,7 +112,6 @@ const isTouch = window.matchMedia('(pointer: coarse)').matches;
                 const ny = y + stepY;
                 this.segments.push({ x1: x, y1: y, x2: nx, y2: ny });
 
-                // Spawn realistic halilintar fork branches off mid-segments
                 if ((i === 2 || i === 4) && Math.random() < 0.75) {
                     let bx = nx;
                     let by = ny;
@@ -106,7 +124,6 @@ const isTouch = window.matchMedia('(pointer: coarse)').matches;
                         by = bny;
                     }
                 }
-
                 x = nx;
                 y = ny;
             }
@@ -123,20 +140,17 @@ const isTouch = window.matchMedia('(pointer: coarse)').matches;
         draw() {
             if (!this.active) return;
             const progress = 1 - this.life / this.maxLife;
-            // Authentic lightning double-flash flicker
             const flicker = (this.life === 3 || this.life === 4) ? 0.42 : 1;
             const a = progress * flicker;
 
             ctx.lineCap = 'round';
             ctx.lineJoin = 'round';
 
-            // 1. Wide atmospheric plasma halo
             ctx.globalAlpha = a * 0.12;
             ctx.strokeStyle = this.color;
             ctx.lineWidth = 8;
             this.strokeList(this.segments);
 
-            // 2. Outer electric glow (main + forks)
             ctx.globalAlpha = a * 0.28;
             ctx.lineWidth = 3.6;
             this.strokeList(this.segments);
@@ -145,7 +159,6 @@ const isTouch = window.matchMedia('(pointer: coarse)').matches;
                 this.strokeList(this.branches);
             }
 
-            // 3. Core colored bolt
             ctx.globalAlpha = a * 0.65;
             ctx.lineWidth = 1.6;
             this.strokeList(this.segments);
@@ -155,7 +168,6 @@ const isTouch = window.matchMedia('(pointer: coarse)').matches;
                 this.strokeList(this.branches);
             }
 
-            // 4. White-hot plasma center
             ctx.globalAlpha = a * 0.95;
             ctx.strokeStyle = '#FFFFFF';
             ctx.lineWidth = 0.7;
@@ -177,6 +189,60 @@ const isTouch = window.matchMedia('(pointer: coarse)').matches;
     function render() {
         if (!canvasActive) return;
         ctx.clearRect(0, 0, w, h);
+
+        // Check if any lightning bolt is flashing right now (illuminates raindrops subtly!)
+        let stormFlash = 0;
+        for (let i = 0; i < streaks.length; i++) {
+            if (streaks[i].active) {
+                stormFlash = Math.max(stormFlash, (1 - streaks[i].life / streaks[i].maxLife) * 0.1);
+            }
+        }
+
+        // Draw serene gentle drizzle ("hujan rintik tenang")
+        ctx.lineCap = 'round';
+        for (let i = 0; i < raindrops.length; i++) {
+            const d = raindrops[i];
+            d.x += d.vx;
+            d.y += d.vy;
+
+            if (d.y > h + 10) {
+                if (d.near && ripples.length < 10 && Math.random() < 0.35) {
+                    ripples.push({
+                        x: d.x,
+                        y: h * (0.86 + Math.random() * 0.12),
+                        r: 1.5,
+                        maxR: 12 + Math.random() * 9,
+                        alpha: 0.22
+                    });
+                }
+                Object.assign(d, makeDrop(false));
+            }
+
+            ctx.globalAlpha = Math.min(d.alpha + stormFlash, 0.42);
+            ctx.strokeStyle = d.emeraldTint ? '#8FFFD6' : '#C8E6FA';
+            ctx.lineWidth = d.width;
+            ctx.beginPath();
+            ctx.moveTo(d.x, d.y);
+            ctx.lineTo(d.x - d.vx * (d.len / d.vy), d.y - d.len);
+            ctx.stroke();
+        }
+
+        // Draw delicate raindrop ripples
+        for (let i = ripples.length - 1; i >= 0; i--) {
+            const rp = ripples[i];
+            rp.r += 0.36;
+            rp.alpha *= 0.94;
+            if (rp.r >= rp.maxR || rp.alpha < 0.015) {
+                ripples.splice(i, 1);
+                continue;
+            }
+            ctx.globalAlpha = rp.alpha;
+            ctx.strokeStyle = '#9CE8FF';
+            ctx.lineWidth = 0.75;
+            ctx.beginPath();
+            ctx.ellipse(rp.x, rp.y, rp.r, rp.r * 0.28, 0, 0, Math.PI * 2);
+            ctx.stroke();
+        }
 
         // Ambient particles
         for (let i = 0; i < particles.length; i++) {
@@ -274,7 +340,7 @@ let setupInteractiveEnhancements = () => {};
 
     setupInteractiveEnhancements = () => {
         if (!isTouch) {
-            document.querySelectorAll('a, button, .work-teaser-card, .archive-row').forEach(el => {
+            document.querySelectorAll('a, button, .work-teaser-card, .archive-row, .arsenal-keycap, .arsenal-module, .chronicle-plate, .edu-vault-card').forEach(el => {
                 if (el.dataset.cursorBound) return;
                 el.dataset.cursorBound = '1';
                 el.addEventListener('mouseenter', onEnter);
@@ -289,6 +355,20 @@ let setupInteractiveEnhancements = () => {};
                     card.style.setProperty('--spot-x', `${e.clientX - rect.left}px`);
                     card.style.setProperty('--spot-y', `${e.clientY - rect.top}px`);
                 }, { passive: true });
+            });
+
+            document.querySelectorAll('[data-tilt]').forEach(panel => {
+                if (panel.dataset.tiltBound) return;
+                panel.dataset.tiltBound = '1';
+                panel.addEventListener('mousemove', (e) => {
+                    const r = panel.getBoundingClientRect();
+                    const px = (e.clientX - r.left) / r.width - 0.5;
+                    const py = (e.clientY - r.top) / r.height - 0.5;
+                    panel.style.transform = `perspective(900px) rotateX(${(-py * 5).toFixed(2)}deg) rotateY(${(px * 5).toFixed(2)}deg) translateY(-3px)`;
+                }, { passive: true });
+                panel.addEventListener('mouseleave', () => {
+                    panel.style.transform = '';
+                });
             });
 
             document.querySelectorAll('[data-magnetic]').forEach(btn => {
@@ -420,20 +500,26 @@ function initCounters() {
 
     let gpaAnimated = false;
     const gpaEl = document.getElementById('gpa-number');
+    const gaugeFill = document.getElementById('edu-gauge-fill');
     if (gpaEl) {
         new IntersectionObserver((entries) => {
             if (entries[0].isIntersecting && !gpaAnimated) {
                 gpaAnimated = true;
+                const circumference = 2 * Math.PI * 68; // 427.26
+                const targetOffset = circumference * (1 - 3.52 / 4.0);
                 const start = performance.now();
                 const tick = (now) => {
                     const p = Math.min((now - start) / 1600, 1);
                     const ease = 1 - Math.pow(1 - p, 4);
                     gpaEl.textContent = (3.52 * ease).toFixed(2);
+                    if (gaugeFill) {
+                        gaugeFill.style.strokeDashoffset = `${circumference - (circumference - targetOffset) * ease}`;
+                    }
                     if (p < 1) requestAnimationFrame(tick);
                 };
                 requestAnimationFrame(tick);
             }
-        }, { threshold: 0.4 }).observe(gpaEl);
+        }, { threshold: 0.35 }).observe(gpaEl);
     }
 }
 

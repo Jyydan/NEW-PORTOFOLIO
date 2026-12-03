@@ -1419,165 +1419,614 @@ strong { color: var(--text); font-weight: 600; }
     color: var(--text-muted);
 }
 
-/* ─── 10. BENTO CAPABILITIES GRID (#skills) ─── */
-.bento-skills-grid {
+/* ─── 10. ARCHITECTURAL ARSENAL DECK (#skills) ─── */
+.arsenal-marquee {
+    position: relative;
+    overflow: hidden;
+    padding: 0.85rem 0;
+    margin-bottom: 2.2rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    background: linear-gradient(90deg, rgba(6, 8, 14, 0) 0%, rgba(14, 19, 32, 0.58) 20%, rgba(14, 19, 32, 0.58) 80%, rgba(6, 8, 14, 0) 100%);
+    mask-image: linear-gradient(90deg, transparent 0%, #000 10%, #000 90%, transparent 100%);
+    -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 10%, #000 90%, transparent 100%);
+}
+
+.arsenal-marquee-track {
+    display: flex;
+    width: max-content;
+    animation: arsenalTicker 28s linear infinite;
+}
+
+.arsenal-marquee:hover .arsenal-marquee-track {
+    animation-play-state: paused;
+}
+
+.arsenal-marquee-group {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    padding-right: 1.5rem;
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    font-weight: 500;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--text-secondary);
+}
+
+.mq-gem {
+    display: inline-block;
+    width: 5px;
+    height: 5px;
+    background: var(--accent);
+    transform: rotate(45deg);
+    box-shadow: 0 0 8px var(--accent);
+}
+
+@keyframes arsenalTicker {
+    from { transform: translate3d(0, 0, 0); }
+    to { transform: translate3d(-50%, 0, 0); }
+}
+
+.arsenal-deck {
     display: grid;
     grid-template-columns: repeat(12, 1fr);
-    gap: 1.5rem;
+    gap: 1.55rem;
 }
 
-.bento-card {
-    grid-column: span 5;
-    background: var(--bg-surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-lg);
-    padding: 2.1rem;
+.arsenal-module {
+    position: relative;
+    overflow: hidden;
+    background:
+        radial-gradient(circle at 88% 12%, rgba(0, 255, 163, 0.055), transparent 52%),
+        linear-gradient(160deg, rgba(16, 22, 37, 0.92), rgba(9, 12, 20, 0.94));
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    border-radius: 0.9rem;
+    padding: 2.15rem 2rem;
     display: flex;
     flex-direction: column;
+    gap: 1.65rem;
+    transition: transform 0.45s var(--ease-out-expo), border-color 0.3s ease, box-shadow 0.35s ease;
+    will-change: transform;
 }
 
-.bento-card.bento-wide { grid-column: span 7; }
+.arsenal-module::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(rgba(255, 255, 255, 0.065) 1px, transparent 1px);
+    background-size: 18px 18px;
+    mask-image: linear-gradient(135deg, rgba(0,0,0,0.65) 0%, transparent 72%);
+    -webkit-mask-image: linear-gradient(135deg, rgba(0,0,0,0.65) 0%, transparent 72%);
+    pointer-events: none;
+}
 
-.bento-card-head {
+.mod-span-6 { grid-column: span 6; }
+.mod-span-4 { grid-column: span 4; }
+
+.arsenal-module:hover {
+    border-color: rgba(0, 255, 163, 0.32);
+    box-shadow: 0 22px 48px rgba(0, 0, 0, 0.55), 0 0 32px rgba(0, 255, 163, 0.06);
+}
+
+/* Precision Architectural Kagi-Kakko Corner Brackets */
+.mod-corner {
+    position: absolute;
+    width: 11px;
+    height: 11px;
+    pointer-events: none;
+    z-index: 2;
+    transition: width 0.3s var(--ease-out-expo), height 0.3s var(--ease-out-expo), border-color 0.3s ease;
+}
+
+.mod-tl {
+    top: 9px;
+    left: 9px;
+    border-top: 1.5px solid rgba(0, 255, 163, 0.4);
+    border-left: 1.5px solid rgba(0, 255, 163, 0.4);
+}
+
+.mod-br {
+    bottom: 9px;
+    right: 9px;
+    border-bottom: 1.5px solid rgba(0, 255, 163, 0.4);
+    border-right: 1.5px solid rgba(0, 255, 163, 0.4);
+}
+
+.arsenal-module:hover .mod-corner,
+.chronicle-plate:hover .mod-corner,
+.edu-vault-card:hover .mod-corner {
+    width: 16px;
+    height: 16px;
+    border-color: var(--accent);
+}
+
+.mod-watermark {
+    position: absolute;
+    top: -0.35rem;
+    right: 1.15rem;
+    font-family: var(--font-display);
+    font-size: 4.8rem;
+    font-weight: 700;
+    line-height: 1;
+    color: transparent;
+    -webkit-text-stroke: 1px rgba(255, 255, 255, 0.065);
+    pointer-events: none;
+    user-select: none;
+    transition: -webkit-text-stroke-color 0.35s ease, transform 0.45s var(--ease-out-expo);
+}
+
+.arsenal-module:hover .mod-watermark {
+    -webkit-text-stroke-color: rgba(0, 255, 163, 0.28);
+    transform: translateY(3px) scale(1.04);
+}
+
+.arsenal-mod-head {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding-bottom: 1.25rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.075);
+}
+
+.arsenal-mod-icon {
+    width: 2.85rem;
+    height: 2.85rem;
+    border-radius: 0.7rem;
+    background: rgba(0, 255, 163, 0.08);
+    border: 1px solid rgba(0, 255, 163, 0.28);
+    color: var(--accent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    box-shadow: inset 0 0 14px rgba(0, 255, 163, 0.08);
+    transition: transform 0.3s var(--ease-out-expo), background 0.3s ease, box-shadow 0.3s ease;
+}
+
+.arsenal-module:hover .arsenal-mod-icon {
+    background: var(--accent);
+    color: var(--bg-void);
+    box-shadow: 0 0 22px var(--accent-glow);
+    transform: scale(1.06);
+}
+
+.arsenal-mod-meta {
+    flex: 1;
+    min-width: 0;
+}
+
+.arsenal-mod-code {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 0.64rem;
+    letter-spacing: 2px;
+    color: var(--accent);
+    margin-bottom: 0.2rem;
+}
+
+.arsenal-mod-meta h3 {
+    font-family: var(--font-display);
+    font-size: 1.28rem;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+    color: var(--text);
+}
+
+.arsenal-mod-count {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    padding: 0.2rem 0.5rem;
+    border-radius: 4px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--border);
+}
+
+/* Tactile Machined Hardware Keycap Chips */
+.arsenal-keycaps {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+}
+
+.arsenal-keycap {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 0.92rem;
+    border-radius: 7px;
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    font-weight: 500;
+    color: var(--text);
+    background: linear-gradient(180deg, rgba(26, 34, 54, 0.85) 0%, rgba(12, 17, 28, 0.95) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.11);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.09), 0 3px 0 rgba(3, 5, 10, 0.85);
+    transition: transform 0.2s var(--ease-out-expo), border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.kc-led {
+    width: 5px;
+    height: 5px;
+    border-radius: 1px;
+    background: rgba(0, 255, 163, 0.45);
+    transition: background 0.2s ease, box-shadow 0.2s ease;
+}
+
+.arsenal-keycap:hover {
+    transform: translateY(-2px);
+    border-color: var(--accent);
+    color: var(--accent);
+    box-shadow: inset 0 1px 0 rgba(0, 255, 163, 0.25), 0 5px 14px rgba(0, 255, 163, 0.14);
+}
+
+.arsenal-keycap:hover .kc-led {
+    background: var(--accent);
+    box-shadow: 0 0 8px var(--accent);
+}
+
+/* ─── 11. ARCHITECTURAL CHRONICLE RAIL (#experience) & ACADEMIC VAULT (#education) ─── */
+.chronicle-rail {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+    margin-bottom: 6.5rem;
+}
+
+.chronicle-entry {
+    display: grid;
+    grid-template-columns: 13.5rem 3.2rem 1fr;
+    align-items: stretch;
+    gap: 0.5rem;
+}
+
+.chronicle-era {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    justify-content: flex-start;
+    padding-top: 1.5rem;
+    padding-right: 0.6rem;
+    text-align: right;
+}
+
+.era-num {
+    font-family: var(--font-display);
+    font-size: 3.1rem;
+    font-weight: 700;
+    line-height: 0.95;
+    color: transparent;
+    -webkit-text-stroke: 1px rgba(0, 255, 163, 0.35);
+    margin-bottom: 0.6rem;
+    transition: color 0.3s ease, text-shadow 0.3s ease;
+}
+
+.chronicle-entry:hover .era-num {
+    color: var(--accent);
+    text-shadow: 0 0 22px rgba(0, 255, 163, 0.35);
+}
+
+.era-date-plate {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 1.4px;
+    text-transform: uppercase;
+    color: var(--accent);
+    padding: 0.32rem 0.78rem;
+    background: rgba(0, 255, 163, 0.08);
+    border: 1px solid rgba(0, 255, 163, 0.28);
+    clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%);
+}
+
+.chronicle-spine {
+    position: relative;
+    display: flex;
+    justify-content: center;
+}
+
+.chronicle-spine::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: -2rem;
+    left: 50%;
+    width: 1px;
+    transform: translateX(-50%);
+    background: linear-gradient(180deg, rgba(0, 255, 163, 0.55) 0%, rgba(255, 255, 255, 0.1) 100%);
+}
+
+.chronicle-entry:last-child .chronicle-spine::before {
+    bottom: 15%;
+    background: linear-gradient(180deg, rgba(0, 255, 163, 0.55) 0%, transparent 100%);
+}
+
+.chronicle-diamond {
+    position: relative;
+    z-index: 2;
+    margin-top: 2rem;
+    width: 13px;
+    height: 13px;
+    background: var(--bg-void);
+    border: 2px solid var(--accent);
+    transform: rotate(45deg);
+    box-shadow: 0 0 14px var(--accent-glow);
+    transition: background 0.3s ease, transform 0.35s var(--ease-out-expo), box-shadow 0.3s ease;
+}
+
+.chronicle-entry:hover .chronicle-diamond {
+    background: var(--accent);
+    transform: rotate(45deg) scale(1.28);
+    box-shadow: 0 0 22px var(--accent);
+}
+
+.chronicle-plate {
+    position: relative;
+    background:
+        radial-gradient(circle at 92% 0%, rgba(0, 255, 163, 0.05), transparent 50%),
+        linear-gradient(160deg, rgba(16, 22, 37, 0.92), rgba(9, 12, 20, 0.95));
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    border-radius: 0.9rem;
+    padding: 2rem 2.2rem;
+    transition: transform 0.45s var(--ease-out-expo), border-color 0.3s ease, box-shadow 0.35s ease;
+    will-change: transform;
+}
+
+.chronicle-plate:hover {
+    border-color: rgba(0, 255, 163, 0.32);
+    box-shadow: 0 20px 45px rgba(0, 0, 0, 0.55);
+}
+
+.chronicle-meta-bar {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    margin-bottom: 1.4rem;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-bottom: 0.75rem;
 }
 
-.bento-icon-box {
-    width: 2.75rem;
-    height: 2.75rem;
-    border-radius: 0.75rem;
+.chronicle-company-badge {
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    color: var(--text);
+    padding: 0.25rem 0.72rem;
+    border-radius: 5px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--border-strong);
+}
+
+.chronicle-loc {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--text-muted);
+}
+
+.chronicle-loc svg { color: var(--accent); }
+
+.chronicle-role {
+    font-family: var(--font-display);
+    font-size: 1.48rem;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 1.05rem;
+    transition: color 0.25s ease;
+}
+
+.chronicle-plate:hover .chronicle-role {
+    color: var(--accent);
+}
+
+.chronicle-quote {
+    margin: 0;
+    padding: 0.95rem 1.25rem;
+    border-left: 2.5px solid var(--accent);
+    background: rgba(6, 8, 14, 0.52);
+    border-radius: 0 0.55rem 0.55rem 0;
+    font-size: 0.96rem;
+    font-style: italic;
+    color: var(--text-secondary);
+    line-height: 1.78;
+}
+
+/* Monumental Academic Vault (#education) */
+.edu-vault-wrap {
+    padding-top: 1rem;
+}
+
+.edu-editorial-header {
+    margin-bottom: 2.8rem;
+}
+
+.edu-philosophy-quote {
+    color: var(--text);
+    font-style: italic;
+    border-left: 2px solid var(--accent);
+    padding-left: 1.1rem;
+}
+
+.edu-vault-card {
+    position: relative;
+    overflow: hidden;
+    display: grid;
+    grid-template-columns: 1.45fr 0.85fr;
+    align-items: center;
+    gap: 2.5rem;
+    padding: 3rem 3.4rem;
+    border-radius: 1.1rem;
+    background:
+        radial-gradient(ellipse 65% 80% at 85% 50%, rgba(0, 255, 163, 0.08), transparent 65%),
+        linear-gradient(155deg, rgba(16, 22, 37, 0.95), rgba(8, 11, 19, 0.97));
+    border: 1px solid rgba(0, 255, 163, 0.24);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    transition: transform 0.45s var(--ease-out-expo), border-color 0.35s ease, box-shadow 0.35s ease;
+    will-change: transform;
+}
+
+.edu-vault-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+    background-size: 32px 32px;
+    mask-image: radial-gradient(ellipse at 25% 50%, #000 25%, transparent 75%);
+    -webkit-mask-image: radial-gradient(ellipse at 25% 50%, #000 25%, transparent 75%);
+    pointer-events: none;
+}
+
+.edu-vault-card:hover {
+    border-color: rgba(0, 255, 163, 0.5);
+    box-shadow: 0 28px 70px rgba(0, 0, 0, 0.65), 0 0 40px rgba(0, 255, 163, 0.09);
+}
+
+.edu-vault-left {
+    position: relative;
+    z-index: 1;
+}
+
+.edu-crest-row {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.7rem;
+    margin-bottom: 1.15rem;
+}
+
+.edu-crest-icon {
+    width: 2.4rem;
+    height: 2.4rem;
+    border-radius: 0.6rem;
     background: var(--accent-soft);
-    border: 1px solid rgba(0, 255, 163, 0.22);
+    border: 1px solid rgba(0, 255, 163, 0.3);
     color: var(--accent);
     display: flex;
     align-items: center;
     justify-content: center;
 }
 
-.mono-index { font-family: var(--font-mono); font-size: 0.74rem; color: var(--text-muted); }
-.bento-card h3 { font-family: var(--font-display); font-size: 1.32rem; margin-bottom: 0.6rem; }
-.bento-card p { font-size: 0.92rem; color: var(--text-secondary); line-height: 1.7; margin-bottom: 1.5rem; }
-
-.skill-pills { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: auto; }
-
-.skill-pill {
+.edu-last-badge {
     font-family: var(--font-mono);
     font-size: 0.72rem;
-    color: var(--text);
-    padding: 0.38rem 0.85rem;
-    border-radius: 999px;
-    border: 1px solid var(--border-strong);
-    background: rgba(255, 255, 255, 0.025);
-    transition: border-color 0.25s ease, color 0.25s ease, background 0.25s ease;
-}
-
-.skill-pill:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
-
-/* ─── 11. JOURNEY & ACADEMIC SPLIT (#experience & #education) ─── */
-.journey-split-grid {
-    display: grid;
-    grid-template-columns: 1.25fr 0.85fr;
-    gap: 3.5rem;
-    align-items: start;
-}
-
-.sub-col-header {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.6rem;
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
-    letter-spacing: 1.5px;
+    font-weight: 600;
+    letter-spacing: 2.2px;
     text-transform: uppercase;
-    color: var(--text-secondary);
-    margin-bottom: 1.6rem;
+    color: var(--accent);
 }
 
-.sub-col-header svg { color: var(--accent); }
+.edu-vault-school {
+    font-family: var(--font-display);
+    font-size: clamp(1.65rem, 2.8vw, 2.35rem);
+    font-weight: 700;
+    line-height: 1.18;
+    color: var(--text);
+    margin-bottom: 1.35rem;
+}
 
-.timeline {
+.edu-vault-meta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+}
+
+.edu-major-chip {
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--bg-void);
+    background: var(--accent);
+    padding: 0.42rem 1.05rem;
+    clip-path: polygon(7px 0, 100% 0, calc(100% - 7px) 100%, 0 100%);
+}
+
+.edu-year-chip {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+    padding: 0.4rem 0.95rem;
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--border-strong);
+}
+
+.edu-vault-right {
     position: relative;
-    padding-left: 1.75rem;
-    border-left: 1px solid var(--border-strong);
+    z-index: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.edu-gauge-ring {
+    position: relative;
+    width: 11.2rem;
+    height: 11.2rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.edu-gauge-svg {
+    width: 100%;
+    height: 100%;
+    transform: rotate(-90deg);
+}
+
+.edu-gauge-track {
+    fill: none;
+    stroke: rgba(255, 255, 255, 0.08);
+    stroke-width: 7;
+}
+
+.edu-gauge-fill {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 7;
+    stroke-linecap: round;
+    stroke-dasharray: 427.26;
+    stroke-dashoffset: 51.27;
+    filter: drop-shadow(0 0 10px rgba(0, 255, 163, 0.55));
+}
+
+.edu-gauge-center {
+    position: absolute;
+    inset: 0;
     display: flex;
     flex-direction: column;
-    gap: 1.5rem;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
 }
 
-.timeline-item {
-    position: relative;
-    background: var(--bg-surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-md);
-    padding: 1.5rem 1.6rem;
-}
-
-.timeline-node {
-    position: absolute;
-    left: -2.12rem;
-    top: 1.75rem;
-    width: 11px;
-    height: 11px;
-    border-radius: 50%;
-    background: var(--bg-void);
-    border: 2px solid var(--accent);
-    box-shadow: 0 0 10px var(--accent-glow);
-}
-
-.timeline-date {
-    font-family: var(--font-mono);
-    font-size: 0.7rem;
+.edu-gpa-number {
+    font-family: var(--font-display);
+    font-size: 2.75rem;
+    font-weight: 700;
     color: var(--accent);
-    letter-spacing: 1.2px;
-    text-transform: uppercase;
-    margin-bottom: 0.35rem;
+    line-height: 1;
+    text-shadow: 0 0 24px rgba(0, 255, 163, 0.28);
 }
 
-.timeline-title { font-family: var(--font-display); font-size: 1.2rem; margin-bottom: 0.25rem; }
-.timeline-org { font-size: 0.86rem; color: var(--text-muted); margin-bottom: 0.85rem; }
-.org-sep { color: var(--accent); margin: 0 0.3rem; }
-.timeline-desc { font-size: 0.92rem; color: var(--text-secondary); line-height: 1.75; }
-
-.edu-monument-card {
-    background: linear-gradient(165deg, var(--bg-surface-2), var(--bg-surface));
-    border: 1px solid var(--border-strong);
-    border-radius: var(--radius-lg);
-    padding: 2.4rem 2.2rem;
-    position: sticky;
-    top: 6.5rem;
-}
-
-.edu-badge-pill {
-    display: inline-block;
+.edu-gpa-label {
     font-family: var(--font-mono);
     font-size: 0.66rem;
-    letter-spacing: 2px;
-    color: var(--accent);
-    padding: 0.3rem 0.8rem;
-    border-radius: 999px;
-    background: var(--accent-soft);
-    border: 1px solid rgba(0, 255, 163, 0.25);
-    margin-bottom: 1.2rem;
+    letter-spacing: 1.8px;
+    color: var(--text-secondary);
+    margin-top: 0.4rem;
 }
-
-.edu-school { font-family: var(--font-display); font-size: 1.45rem; line-height: 1.25; margin-bottom: 0.45rem; }
-.edu-major { color: var(--text-secondary); font-size: 0.94rem; margin-bottom: 0.4rem; }
-.edu-year { font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-muted); margin-bottom: 1.8rem; }
-
-.edu-gpa-box {
-    padding: 1.5rem;
-    border-radius: var(--radius-md);
-    background: rgba(6, 8, 14, 0.6);
-    border: 1px solid var(--border);
-    margin-bottom: 1.5rem;
-}
-
-.edu-gpa-number { font-family: var(--font-display); font-size: 3.4rem; font-weight: 700; color: var(--accent); line-height: 1; }
-.edu-gpa-label { font-family: var(--font-mono); font-size: 0.66rem; letter-spacing: 1.8px; color: var(--text-muted); margin-top: 0.5rem; }
-.edu-note { font-size: 0.9rem; color: var(--text-secondary); line-height: 1.7; }
 
 /* ─── 12. CONNECT SECTION ─── */
 .contact-grid {
@@ -2416,9 +2865,10 @@ strong { color: var(--text); font-weight: 600; }
     .archive-row { grid-template-columns: 32px 54px 1fr auto; gap: 0.85rem; }
     .archive-stack, .archive-period, .archive-status-col { display: none; }
 
-    .bento-card, .bento-card.bento-wide { grid-column: span 6; }
-    .journey-split-grid { grid-template-columns: 1fr; gap: 2.5rem; }
-    .edu-monument-card { position: static; }
+    .mod-span-6, .mod-span-4 { grid-column: span 6; }
+    .chronicle-entry { grid-template-columns: 9.5rem 2.5rem 1fr; }
+    .edu-vault-card { grid-template-columns: 1fr; text-align: center; padding: 2.4rem 2rem; }
+    .edu-vault-meta { justify-content: center; }
     .contact-grid { grid-template-columns: 1fr; gap: 2.5rem; }
     .fs-body-grid { grid-template-columns: 1fr; gap: 2rem; }
 }
@@ -2485,14 +2935,30 @@ strong { color: var(--text); font-weight: 600; }
     .work-teaser-cta { width: 100%; justify-content: space-between; }
     .teaser-open-pill { flex: 1; justify-content: center; padding: 0.6rem 1rem; }
 
-    .bento-skills-grid { gap: 1rem; }
-    .bento-card, .bento-card.bento-wide { grid-column: span 12; padding: 1.5rem; }
+    .arsenal-deck { gap: 1.1rem; }
+    .mod-span-6, .mod-span-4 { grid-column: span 12; padding: 1.6rem 1.35rem; }
+    .mod-watermark { font-size: 3.6rem; }
+    .arsenal-keycap { font-size: 0.72rem; padding: 0.44rem 0.78rem; }
 
-    .timeline { padding-left: 1.25rem; }
-    .timeline-item { padding: 1.25rem; }
-    .timeline-node { left: -1.65rem; }
-    .edu-monument-card { padding: 1.65rem; }
-    .edu-gpa-number { font-size: 2.6rem; }
+    .chronicle-rail { gap: 1.35rem; margin-bottom: 4.2rem; }
+    .chronicle-entry { grid-template-columns: 1fr; gap: 0.65rem; }
+    .chronicle-spine { display: none; }
+    .chronicle-era {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 0.2rem;
+        text-align: left;
+    }
+    .era-num { font-size: 2rem; margin-bottom: 0; }
+    .chronicle-plate { padding: 1.45rem 1.3rem; }
+    .chronicle-role { font-size: 1.24rem; }
+    .chronicle-quote { padding: 0.8rem 1rem; font-size: 0.88rem; }
+
+    .edu-vault-card { padding: 2rem 1.35rem; gap: 1.8rem; }
+    .edu-vault-school { font-size: 1.42rem; }
+    .edu-gauge-ring { width: 9.6rem; height: 9.6rem; }
+    .edu-gpa-number { font-size: 2.35rem; }
 
     .contact-form-card { padding: 1.45rem; }
     .footer { padding: 3rem 1.15rem calc(6.2rem + env(safe-area-inset-bottom, 0px)); }
