@@ -16,8 +16,8 @@ const PROJECT_I18N_FALLBACKS = {
         category: 'app',
         period_id: '2025 — Aktif',
         period_en: '2025 — Active',
-        role_id: 'Founder & Full-Stack AI Builder',
-        role_en: 'Founder & Full-Stack AI Builder',
+        role_id: 'Founder & AI Builder',
+        role_en: 'Founder & AI Builder',
         description_id: 'Platform edukasi dan intelijen pasar saham Indonesia terlengkap, dilengkapi outlook saham harian, riset emiten, serta analisa aliran dana Bandarmology.',
         description_en: 'Comprehensive Indonesian stock market intelligence and education platform featuring daily market outlooks, equity research, and deep Bandarmology institutional flow analysis.'
     },
@@ -53,14 +53,12 @@ const PROJECT_I18N_FALLBACKS = {
 const UI_DICTIONARY = {
     id: {
         'meta.title': 'Jayyid Jiddan — Portofolio & Rekam Karya',
-        'nav.status': 'Siap Full-Time & Proyek',
         'nav.works': 'Karya',
         'nav.about': 'Profil',
         'nav.skills': 'Keahlian',
         'nav.journey': 'Perjalanan',
         'nav.contact': 'Kontak',
         'nav.cta': 'Kolaborasi',
-        'nav.admin': 'Admin Studio',
         'nav.langTooltip': 'Switch to English',
 
         'dock.home': 'Beranda',
@@ -69,18 +67,14 @@ const UI_DICTIONARY = {
         'dock.journey': 'Jejak',
         'dock.contact': 'Kontak',
 
-        'hero.badge': 'Sarjana Ilmu Komputer · Terbuka untuk Full-Time & Kolaborasi',
-        'hero.degree': 'Bachelor of Computer Science · S.Kom',
-        'hero.role': 'Full-Stack Web Developer & AI Builder',
-        'hero.desc': 'Merancang dan membangun produk digital nyata — dari sistem instansi pemerintahan, e-commerce UMKM, hingga platform analitik berbasis AI. Bukan sekadar menulis kode, melainkan melahirkan solusi yang bekerja di dunia nyata.',
+        'hero.badge': 'SARJANA ILMU KOMPUTER  //  SIAP FULL-TIME & KOLABORASI',
+        'hero.degree': 'BACHELOR OF COMPUTER SCIENCE · S.KOM',
+        'hero.role': 'Web Developer & AI Builder',
+        'hero.desc': 'Merancang dan membangun produk digital nyata — Bukan sekadar menulis kode, melainkan melahirkan solusi yang bekerja di dunia nyata. — Panggil saya <strong class="text-accent">Builder</strong>',
         'hero.ctaWorks': 'Jelajahi Karya',
         'hero.ctaCV': 'Unduh CV (ID)',
         'hero.scroll': 'Gulir Eksplorasi',
         'hero.location': 'SUMATERA UTARA, ID',
-
-        'pulse.tag': 'AKTIVITAS & KARYA HIDUP',
-        'pulse.prefix': 'Fokus Terkini:',
-        'pulse.cta': 'Lihat Detail',
 
         'about.index': '01 / PROFIL EKSEKUTIF',
         'about.title': 'Builder yang Berangkat dari Masalah Nyata.',
@@ -88,27 +82,21 @@ const UI_DICTIONARY = {
         'about.heading': 'Jayyid Jiddan, S.Kom',
         'about.p1': 'Saya lulusan <strong>S1 Ilmu Komputer</strong> dari Universitas Islam Negeri Sumatera Utara (IPK 3.52/4.00). Sejak masa perkuliahan, fokus saya bukan berhenti di teori kelas — melainkan menerjemahkan kebutuhan riil menjadi aplikasi yang langsung digunakan publik dan instansi.',
         'about.p2': 'Pengalaman magang sebagai <strong>Software Testing Intern di PT. Socfin Indonesia</strong> menempa disiplin kualitas saya: seorang builder sejati tidak hanya merakit fitur, tetapi juga memburu celah dan bug hingga sistem benar-benar tangguh.',
-        'about.p3': 'Saat ini saya memadukan <strong>Full-Stack Web Engineering</strong> dengan <strong>AI-Augmented Workflow</strong> untuk membangun arsitektur produk yang cepat, presisi, dan bernilai bisnis tinggi.',
         'about.quote': 'Gelar akademik adalah fondasi — pembuktian sesungguhnya ada pada karya nyata yang hidup dan menyelesaikan masalah orang lain.',
         'about.statWorks': 'Karya & Aktivitas',
-        'about.statRoles': 'Peran Profesional',
         'about.statGpa': 'IPK / 4.00',
         'about.statYears': 'Tahun Ngoding',
 
         'works.index': '02 / REKAM KARYA & AKTIVITAS',
         'works.title': 'Arsip Karya & Aktivitas Hidup',
         'works.subtitle': 'Ruang dokumentasi hidup dari setiap aplikasi produksi, proyek klien, riset AI, dan kegiatan profesional yang terus diperbarui.',
-        'works.filterAll': 'Semua',
-        'works.filterApp': 'Aplikasi & Sistem',
-        'works.filterWork': 'Pekerjaan & Klien',
-        'works.filterActivity': 'Kegiatan & Riset',
         'works.viewShowcase': 'Mode Sinematik',
         'works.viewArchive': 'Mode Indeks',
         'works.btnCaseStudy': 'Lihat Studi Kasus',
         'works.btnLive': 'Buka Live',
         'works.btnRepo': 'Repositori',
         'works.snapshots': 'Foto Dokumentasi',
-        'works.empty': 'Belum ada karya atau kegiatan pada kategori ini.',
+        'works.empty': 'Belum ada karya atau kegiatan yang ditambahkan.',
 
         'cat.app': 'Aplikasi & Sistem',
         'cat.work': 'Pekerjaan & Klien',
@@ -197,23 +185,19 @@ const UI_DICTIONARY = {
         'fs.loadingGallery': 'Memuat foto dokumentasi resolusi tinggi...',
         'fs.noGallery': 'Tidak ada foto dokumentasi tambahan.',
 
-        'footer.rights': 'Seluruh Hak Cipta Dilindungi.',
-        'footer.crafted': 'Dirancang & Dikembangkan oleh Jayyid Jiddan, S.Kom · Sumatera Utara, Indonesia',
         'toast.copied': 'Disalin ke papan klip',
         'toast.cvDownloading': 'Mengunduh Curriculum Vitae...',
-        'toast.cvMissing': 'CV belum tersedia. Unggah melalui Admin Studio.'
+        'toast.cvMissing': 'CV belum tersedia.'
     },
 
     en: {
         'meta.title': 'Jayyid Jiddan — Living Portfolio & Selected Works',
-        'nav.status': 'Open for Full-Time & Projects',
         'nav.works': 'Works',
         'nav.about': 'Profile',
         'nav.skills': 'Capabilities',
         'nav.journey': 'Journey',
         'nav.contact': 'Connect',
         'nav.cta': "Let's Talk",
-        'nav.admin': 'Admin Studio',
         'nav.langTooltip': 'Ganti ke Bahasa Indonesia',
 
         'dock.home': 'Home',
@@ -222,18 +206,14 @@ const UI_DICTIONARY = {
         'dock.journey': 'Journey',
         'dock.contact': 'Connect',
 
-        'hero.badge': 'Computer Science Graduate · Open for Full-Time & Projects',
-        'hero.degree': 'Bachelor of Computer Science · S.Kom',
-        'hero.role': 'Full-Stack Web Developer & AI Builder',
-        'hero.desc': 'Designing and engineering real-world digital products — from e-government systems and regional SME commerce to AI-powered market analytics. Beyond writing code, I build resilient software that ships and scales.',
+        'hero.badge': 'COMPUTER SCIENCE GRADUATE  //  OPEN FOR FULL-TIME & COLLABORATION',
+        'hero.degree': 'BACHELOR OF COMPUTER SCIENCE · S.KOM',
+        'hero.role': 'Web Developer & AI Builder',
+        'hero.desc': 'Designing and building real-world digital products — Not just writing code, but crafting solutions that work in the real world. — Call me a <strong class="text-accent">Builder</strong>',
         'hero.ctaWorks': 'Explore Works',
         'hero.ctaCV': 'Download CV (EN)',
         'hero.scroll': 'Scroll to Explore',
         'hero.location': 'NORTH SUMATRA, ID',
-
-        'pulse.tag': 'LIVE WORK & ACTIVITY',
-        'pulse.prefix': 'Latest Focus:',
-        'pulse.cta': 'Inspect',
 
         'about.index': '01 / EXECUTIVE PROFILE',
         'about.title': 'A Builder Driven by Real-World Problems.',
@@ -241,27 +221,21 @@ const UI_DICTIONARY = {
         'about.heading': 'Jayyid Jiddan, S.Kom',
         'about.p1': 'I hold a <strong>Bachelor of Computer Science</strong> from the State Islamic University of North Sumatra (GPA 3.52/4.00). Throughout my academic journey, I looked beyond classroom theory — shipping production software actively used by institutions, businesses, and public users.',
         'about.p2': 'My experience as a <strong>Software Testing Intern at PT. Socfin Indonesia</strong> sharpened my engineering discipline: great builders do not merely assemble features — they stress-test edge cases until systems perform reliably.',
-        'about.p3': 'Today, I pair <strong>Full-Stack Web Engineering</strong> with <strong>AI-Augmented Workflows</strong> to architect fast, maintainable, high-craft digital products.',
         'about.quote': 'A degree is only the starting line — true credibility lives in shipped work that solves real problems.',
         'about.statWorks': 'Works & Activities',
-        'about.statRoles': 'Industry Roles',
         'about.statGpa': 'GPA / 4.00',
         'about.statYears': 'Years Coding',
 
         'works.index': '02 / SELECTED WORKS & ACTIVITY LOG',
         'works.title': 'Living Works & Activity Hub',
         'works.subtitle': 'A continuously updated chronicle of production web apps, client systems, AI experiments, and ongoing professional activities.',
-        'works.filterAll': 'All Entries',
-        'works.filterApp': 'Apps & Systems',
-        'works.filterWork': 'Client & Work',
-        'works.filterActivity': 'Activities & R&D',
         'works.viewShowcase': 'Editorial View',
         'works.viewArchive': 'Index View',
         'works.btnCaseStudy': 'Open Case Study',
         'works.btnLive': 'Launch Live',
         'works.btnRepo': 'Repository',
         'works.snapshots': 'Documentation Photos',
-        'works.empty': 'No works or activities recorded in this category yet.',
+        'works.empty': 'No works or activities recorded yet.',
 
         'cat.app': 'App & System',
         'cat.work': 'Client & Work',
@@ -350,11 +324,9 @@ const UI_DICTIONARY = {
         'fs.loadingGallery': 'Loading high-resolution documentation...',
         'fs.noGallery': 'No additional documentation snapshots attached.',
 
-        'footer.rights': 'All Rights Reserved.',
-        'footer.crafted': 'Designed & Engineered by Jayyid Jiddan, S.Kom · North Sumatra, Indonesia',
         'toast.copied': 'Copied to clipboard',
         'toast.cvDownloading': 'Downloading Curriculum Vitae...',
-        'toast.cvMissing': 'CV not uploaded yet. Add it via Admin Studio.'
+        'toast.cvMissing': 'CV not uploaded yet.'
     }
 };
 
@@ -387,7 +359,6 @@ const I18n = {
         this.lang = nextLang;
         try { localStorage.setItem('jj_portfolio_lang', nextLang); } catch (e) {}
 
-        // Update ?lang= param cleanly if already present in URL
         const url = new URL(window.location.href);
         if (url.searchParams.has('lang')) {
             url.searchParams.set('lang', nextLang);
@@ -415,29 +386,25 @@ const I18n = {
         document.documentElement.lang = this.lang;
         document.title = this.t('meta.title');
 
-        // Translate text nodes
         document.querySelectorAll('[data-i18n]').forEach(el => {
             const key = el.getAttribute('data-i18n');
             const val = this.t(key);
             if (val !== undefined) el.textContent = val;
         });
 
-        // Translate rich HTML nodes (bold tags, etc.)
         document.querySelectorAll('[data-i18n-html]').forEach(el => {
             const key = el.getAttribute('data-i18n-html');
             const val = this.t(key);
             if (val !== undefined) el.innerHTML = val;
         });
 
-        // Translate placeholders
         document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
             const key = el.getAttribute('data-i18n-placeholder');
             const val = this.t(key);
             if (val !== undefined) el.setAttribute('placeholder', val);
         });
 
-        // Update all language switch pills (desktop + mobile)
-        document.querySelectorAll('.lang-switch').forEach(sw => {
+        document.querySelectorAll('.jp-lang-switch').forEach(sw => {
             sw.setAttribute('data-active-lang', this.lang);
             sw.setAttribute('title', this.t('nav.langTooltip'));
             sw.querySelectorAll('[data-lang-opt]').forEach(opt => {
@@ -454,7 +421,6 @@ const I18n = {
         this._listeners.push(fn);
     },
 
-    // Resolve localized fields for a project/activity item
     localizeProject(proj) {
         const fb = PROJECT_I18N_FALLBACKS[proj.id] || {};
         const isEn = this.lang === 'en';
@@ -465,8 +431,8 @@ const I18n = {
         const periodId = proj.period || fb.period_id || '2026';
         const periodEn = proj.period_en || (proj.period ? proj.period.replace(/Aktif/gi, 'Active').replace(/Sekarang/gi, 'Present') : (fb.period_en || '2026'));
 
-        const roleId = proj.role || fb.role_id || 'Full-Stack Builder';
-        const roleEn = proj.role_en || proj.role || fb.role_en || 'Full-Stack Builder';
+        const roleId = proj.role || fb.role_id || 'Web Developer & AI Builder';
+        const roleEn = proj.role_en || proj.role || fb.role_en || 'Web Developer & AI Builder';
 
         const category = proj.category || fb.category || 'app';
 
@@ -481,7 +447,6 @@ const I18n = {
         };
     },
 
-    // 1-Click Auto-Translate helper for Admin Creator Studio (ID -> EN or EN -> ID)
     async autoTranslate(text, sourceLang = 'id', targetLang = 'en') {
         if (!text || !text.trim()) return '';
         const clean = text.trim();
@@ -494,9 +459,7 @@ const I18n = {
                     return data[0].map(part => part[0]).join('');
                 }
             }
-        } catch (e) {
-            // Fallback to MyMemory free CORS API
-        }
+        } catch (e) {}
         try {
             const mmUrl = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(clean.slice(0, 490))}&langpair=${sourceLang}|${targetLang}`;
             const res2 = await fetch(mmUrl);

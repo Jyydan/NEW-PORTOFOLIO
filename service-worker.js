@@ -1,4 +1,4 @@
-const CACHE_NAME = 'jj-portfolio-v4';
+const CACHE_NAME = 'jj-portfolio-v4.2';
 const CORE_ASSETS = [
   './',
   './index.html',

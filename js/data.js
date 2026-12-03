@@ -485,6 +485,20 @@ const DataManager = {
         }
     },
 
+    // ─── Dual-Factor PIN Hash (Stored Encrypted in Cloud Settings) ───
+    getPinHash() {
+        return this._settingsCache.adminPinHash || localStorage.getItem('jj_admin_pin_hash_v4') || '';
+    },
+
+    async savePinHash(hashHex) {
+        this._settingsCache.adminPinHash = hashHex;
+        try { localStorage.setItem('jj_admin_pin_hash_v4', hashHex); } catch (e) {}
+        await IDBCache.set('settings_profile', this._settingsCache);
+        if (firebaseReady && db) {
+            await db.collection('settings').doc('profile').set({ adminPinHash: hashHex }, { merge: true });
+        }
+    },
+
     // ─── Profile Photo ───
     getProfileImage() {
         return this._settingsCache.profileImage || '';

@@ -1,10 +1,11 @@
 // ═══════════════════════════════════════════════════════════════════
-// ═══ CREATOR ADMIN STUDIO (v4) ═══
-// ═══ Salted SHA-256 Auth · WebP Unlimited Gallery · Auto-Translate ═══
+// ═══ STEALTH DUAL-FACTOR GATE & ADMIN PANEL (v4.2) ═══
+// ═══ Gate 1: Salted SHA-256 Key · Gate 2: 6-Digit ATM PIN Pad ═══
 // ═══════════════════════════════════════════════════════════════════
 
 const ADMIN_SALT = 'jj_studio_v4_salt::';
 const ADMIN_HASH_HEX = 'acbff7cc81e1cf0ab86e5bcc8d66ae059d4ec9c3ae711330f19c175b46137736';
+const PIN_SALT = 'jj_pin_v4_salt::';
 
 async function sha256Hex(input) {
     const enc = new TextEncoder().encode(input);
@@ -16,24 +17,42 @@ async function sha256Hex(input) {
 
 class AdminPanel {
     constructor() {
-        this.isAuthenticated = sessionStorage.getItem('portfolio_admin_auth_v4') === '1';
+        this.isAuthenticated = sessionStorage.getItem('portfolio_admin_2fa_v4') === '1';
+        this.step1Passed = false;
+        this.pinMode = 'verify'; // 'verify' | 'setup_new' | 'setup_confirm'
+        this.pinBuffer = '';
+        this.pendingPin = '';
+        this.failedAttempts = 0;
+        this.lockedUntil = 0;
+
         this.currentImageBase64 = '';
         this.currentDocImages = [];
         this.galleryLoadedForForm = false;
 
         this.initDOM();
         this.bindEvents();
-        this.checkAuth();
+        this.syncAuthUI();
     }
 
     initDOM() {
         this.overlay = document.getElementById('admin-overlay');
+        this.panelBox = document.getElementById('admin-panel-box');
+        this.headerTitle = document.getElementById('admin-header-title');
+        this.stealthCode = document.getElementById('stealth-gate-code');
+
         this.loginScreen = document.getElementById('admin-login');
+        this.step1Box = document.getElementById('auth-step-1');
+        this.step2Box = document.getElementById('auth-step-2');
+        this.pinStepLabel = document.getElementById('pin-step-label');
+        this.pinDots = document.querySelectorAll('#atm-pin-dots span');
+        this.keypad = document.getElementById('atm-keypad');
+
         this.dashboard = document.getElementById('admin-dashboard');
         this.passwordInput = document.getElementById('admin-password');
         this.loginBtn = document.getElementById('admin-login-btn');
         this.loginError = document.getElementById('admin-login-error');
         this.closeBtn = document.getElementById('admin-close');
+        this.resetPinBtn = document.getElementById('admin-reset-pin-btn');
 
         this.tabBtns = document.querySelectorAll('.admin-tab');
         this.tabContents = document.querySelectorAll('.admin-tab-content');
@@ -73,10 +92,22 @@ class AdminPanel {
             if (e.ctrlKey && e.shiftKey && (e.key === 'A' || e.key === 'a')) {
                 e.preventDefault();
                 this.open();
+                return;
             }
             if (e.key === 'Escape') {
                 if (this.formOverlay?.classList.contains('active')) this.closeForm();
                 else if (this.overlay?.classList.contains('active')) this.close();
+                return;
+            }
+            // Physical keyboard support for ATM PIN Keypad when Step 2 is visible
+            if (this.overlay?.classList.contains('active') && !this.isAuthenticated && this.step1Passed) {
+                if (/^[0-9]$/.test(e.key)) {
+                    e.preventDefault();
+                    this.handlePinDigit(e.key);
+                } else if (e.key === 'Backspace') {
+                    e.preventDefault();
+                    this.handlePinBackspace();
+                }
             }
         });
 
@@ -90,9 +121,30 @@ class AdminPanel {
         checkHash();
 
         this.closeBtn?.addEventListener('click', () => this.close());
-        this.loginBtn?.addEventListener('click', () => this.login());
+        this.loginBtn?.addEventListener('click', () => this.verifyStep1());
         this.passwordInput?.addEventListener('keydown', (e) => {
-            if (e.key === 'Enter') this.login();
+            if (e.key === 'Enter') this.verifyStep1();
+        });
+
+        // ATM Numeric Keypad Binding
+        this.keypad?.querySelectorAll('.atm-key').forEach(key => {
+            key.addEventListener('click', () => {
+                const digit = key.getAttribute('data-digit');
+                const action = key.getAttribute('data-action');
+                if (digit !== null) this.handlePinDigit(digit);
+                else if (action === 'clear') this.clearPinBuffer();
+                else if (action === 'back') this.handlePinBackspace();
+            });
+        });
+
+        // Change 6-Digit PIN inside Security Tab
+        this.resetPinBtn?.addEventListener('click', () => {
+            this.isAuthenticated = false;
+            this.step1Passed = true;
+            this.pinMode = 'setup_new';
+            this.pendingPin = '';
+            this.clearPinBuffer();
+            this.syncAuthUI();
         });
 
         this.tabBtns.forEach(btn => {
@@ -132,17 +184,13 @@ class AdminPanel {
             }
         });
 
-        // Cover Image Upload
         this.bindDropZone(this.imageZone, this.imageInput, (files) => {
             if (files.length) this.handleMainImage(files[0]);
         });
-
-        // Multi Documentation Upload (Up to 20 photos!)
         this.bindDropZone(this.multiImageZone, this.multiImageInput, (files) => {
             if (files.length) this.handleMultiImages(files);
         });
 
-        // Profile Photo
         this.profileUpload?.addEventListener('click', () => this.profileInput?.click());
         this.profileChangeBtn?.addEventListener('click', () => this.profileInput?.click());
         this.profileInput?.addEventListener('change', (e) => {
@@ -150,7 +198,6 @@ class AdminPanel {
         });
         this.profileDeleteBtn?.addEventListener('click', () => this.deleteProfile());
 
-        // Dual CV Zones (ID & EN)
         ['id', 'en'].forEach(slot => {
             const zone = document.getElementById(`cv-zone-${slot}`);
             const input = document.getElementById(`cv-input-${slot}`);
@@ -159,7 +206,6 @@ class AdminPanel {
             });
         });
 
-        // Backup Export / Import
         this.exportBtn?.addEventListener('click', async () => {
             this.showToast('Menyiapkan file backup lengkap...');
             await DataManager.exportData();
@@ -201,12 +247,58 @@ class AdminPanel {
         });
     }
 
+    // ─── Stealth Dual-Factor Auth Flow ───
+    isCooldownLocked() {
+        if (Date.now() < this.lockedUntil) {
+            const sec = Math.ceil((this.lockedUntil - Date.now()) / 1000);
+            this.showError(`LOCKED · WAIT ${sec}S`);
+            return true;
+        }
+        return false;
+    }
+
+    recordFailure(msg = 'ACCESS DENIED') {
+        this.failedAttempts++;
+        if (this.failedAttempts >= 4) {
+            this.lockedUntil = Date.now() + 30000;
+            this.failedAttempts = 0;
+            this.showError('LOCKED · WAIT 30S');
+        } else {
+            this.showError(msg);
+        }
+        this.loginScreen?.animate(
+            [
+                { transform: 'translateX(0)' },
+                { transform: 'translateX(-8px)' },
+                { transform: 'translateX(8px)' },
+                { transform: 'translateX(-4px)' },
+                { transform: 'translateX(0)' }
+            ],
+            { duration: 300 }
+        );
+    }
+
+    showError(msg) {
+        if (!this.loginError) return;
+        this.loginError.textContent = msg;
+        this.loginError.style.display = 'block';
+    }
+
+    hideError() {
+        if (this.loginError) this.loginError.style.display = 'none';
+    }
+
     open() {
         if (!this.overlay) return;
+        if (!this.isAuthenticated) {
+            this.step1Passed = false;
+            this.clearPinBuffer();
+            this.hideError();
+        }
         this.overlay.classList.add('active');
         this.overlay.setAttribute('aria-hidden', 'false');
         document.body.style.overflow = 'hidden';
-        this.checkAuth();
+        this.syncAuthUI();
     }
 
     close() {
@@ -216,8 +308,11 @@ class AdminPanel {
         document.body.style.overflow = '';
     }
 
-    checkAuth() {
+    syncAuthUI() {
         if (this.isAuthenticated) {
+            this.panelBox?.classList.remove('is-locked');
+            if (this.headerTitle) this.headerTitle.style.display = 'flex';
+            if (this.stealthCode) this.stealthCode.style.display = 'none';
             if (this.loginScreen) this.loginScreen.style.display = 'none';
             if (this.dashboard) this.dashboard.style.display = 'block';
             this.renderProjectList();
@@ -225,41 +320,145 @@ class AdminPanel {
             this.renderDualCVInfo();
             this.updateFirebaseStatus();
         } else {
+            this.panelBox?.classList.add('is-locked');
+            if (this.headerTitle) this.headerTitle.style.display = 'none';
+            if (this.stealthCode) this.stealthCode.style.display = 'inline';
             if (this.loginScreen) this.loginScreen.style.display = 'block';
             if (this.dashboard) this.dashboard.style.display = 'none';
-            if (this.passwordInput) {
-                this.passwordInput.value = '';
-                setTimeout(() => this.passwordInput.focus(), 100);
+
+            if (!this.step1Passed) {
+                if (this.step1Box) this.step1Box.style.display = 'block';
+                if (this.step2Box) this.step2Box.style.display = 'none';
+                if (this.passwordInput) {
+                    this.passwordInput.value = '';
+                    setTimeout(() => this.passwordInput.focus(), 80);
+                }
+            } else {
+                if (this.step1Box) this.step1Box.style.display = 'none';
+                if (this.step2Box) this.step2Box.style.display = 'block';
+                this.updatePinLabel();
+                this.renderPinDots();
             }
         }
     }
 
-    async login() {
+    async verifyStep1() {
+        if (this.isCooldownLocked()) return;
         const val = this.passwordInput?.value || '';
         const digest = await sha256Hex(ADMIN_SALT + val);
-        if (digest === ADMIN_HASH_HEX) {
-            this.isAuthenticated = true;
-            sessionStorage.setItem('portfolio_admin_auth_v4', '1');
-            if (this.loginError) this.loginError.style.display = 'none';
-            this.checkAuth();
-            this.showToast('Studio Unlocked ✓');
-        } else {
-            if (this.loginError) this.loginError.style.display = 'block';
+        if (digest !== ADMIN_HASH_HEX) {
             if (this.passwordInput) {
                 this.passwordInput.value = '';
                 this.passwordInput.focus();
             }
-            this.loginScreen?.animate(
-                [
-                    { transform: 'translateX(0)' },
-                    { transform: 'translateX(-8px)' },
-                    { transform: 'translateX(8px)' },
-                    { transform: 'translateX(-4px)' },
-                    { transform: 'translateX(0)' }
-                ],
-                { duration: 320 }
-            );
+            this.recordFailure('ACCESS DENIED');
+            return;
         }
+
+        // Step 1 Passed -> Move to Gate 2 (6-Digit ATM PIN)
+        this.hideError();
+        this.step1Passed = true;
+        this.clearPinBuffer();
+
+        // Ensure latest cloud settings are checked for existing PIN hash
+        if (firebaseReady && db && !DataManager.getPinHash()) {
+            try {
+                const doc = await db.collection('settings').doc('profile').get();
+                if (doc.exists && doc.data().adminPinHash) {
+                    DataManager._settingsCache.adminPinHash = doc.data().adminPinHash;
+                }
+            } catch (e) {}
+        }
+
+        this.pinMode = DataManager.getPinHash() ? 'verify' : 'setup_new';
+        this.syncAuthUI();
+    }
+
+    updatePinLabel() {
+        if (!this.pinStepLabel) return;
+        if (this.pinMode === 'setup_new') {
+            this.pinStepLabel.textContent = 'SET NEW 6-DIGIT PIN';
+        } else if (this.pinMode === 'setup_confirm') {
+            this.pinStepLabel.textContent = 'CONFIRM 6-DIGIT PIN';
+        } else {
+            this.pinStepLabel.textContent = 'STEP 02 / 02 · PIN';
+        }
+    }
+
+    renderPinDots() {
+        this.pinDots.forEach((dot, idx) => {
+            dot.classList.toggle('filled', idx < this.pinBuffer.length);
+        });
+    }
+
+    clearPinBuffer() {
+        this.pinBuffer = '';
+        this.renderPinDots();
+    }
+
+    handlePinBackspace() {
+        if (this.pinBuffer.length > 0) {
+            this.pinBuffer = this.pinBuffer.slice(0, -1);
+            this.renderPinDots();
+        }
+    }
+
+    async handlePinDigit(digit) {
+        if (this.isCooldownLocked()) return;
+        if (this.pinBuffer.length >= 6) return;
+        this.hideError();
+        this.pinBuffer += digit;
+        this.renderPinDots();
+
+        if (this.pinBuffer.length === 6) {
+            const entered = this.pinBuffer;
+            setTimeout(() => this.evaluatePin(entered), 120);
+        }
+    }
+
+    async evaluatePin(pin) {
+        if (this.pinMode === 'setup_new') {
+            this.pendingPin = pin;
+            this.pinMode = 'setup_confirm';
+            this.clearPinBuffer();
+            this.updatePinLabel();
+            return;
+        }
+
+        if (this.pinMode === 'setup_confirm') {
+            if (pin !== this.pendingPin) {
+                this.pendingPin = '';
+                this.pinMode = 'setup_new';
+                this.clearPinBuffer();
+                this.updatePinLabel();
+                this.showError('PIN MISMATCH · SET AGAIN');
+                return;
+            }
+            const pinHash = await sha256Hex(PIN_SALT + pin);
+            await DataManager.savePinHash(pinHash);
+            this.completeUnlock('6-Digit PIN Disimpan ✓');
+            return;
+        }
+
+        // Standard Gate 2 Verification
+        const expectedHash = DataManager.getPinHash();
+        const enteredHash = await sha256Hex(PIN_SALT + pin);
+        if (enteredHash === expectedHash) {
+            this.completeUnlock('Access Granted ✓');
+        } else {
+            this.clearPinBuffer();
+            this.recordFailure('INVALID PIN');
+        }
+    }
+
+    completeUnlock(toastMsg) {
+        this.isAuthenticated = true;
+        this.failedAttempts = 0;
+        this.clearPinBuffer();
+        this.hideError();
+        sessionStorage.setItem('portfolio_admin_2fa_v4', '1');
+        this.syncAuthUI();
+        if (toastMsg) this.showToast(toastMsg);
     }
 
     switchTab(tabId) {
@@ -361,7 +560,7 @@ class AdminPanel {
             document.getElementById('form-category').value = loc.resolvedCategory || 'app';
             document.getElementById('form-status').value = project.status || 'LIVE';
             document.getElementById('form-period').value = project.period || fb.period_id || '2026';
-            document.getElementById('form-role').value = project.role || fb.role_id || 'Full-Stack Developer';
+            document.getElementById('form-role').value = project.role || fb.role_id || 'Web Developer & AI Builder';
             document.getElementById('form-stack').value = project.stack || '';
             document.getElementById('form-tags').value = (project.tags || []).join(', ');
             document.getElementById('form-description').value = project.description_id || project.description || '';
@@ -377,7 +576,6 @@ class AdminPanel {
             this.formOverlay.classList.add('active');
             this.formOverlay.setAttribute('aria-hidden', 'false');
 
-            // Load existing gallery photos cleanly
             if (this.multiImageHint) this.multiImageHint.textContent = 'Memuat foto dokumentasi dari Cloud...';
             const imgs = await DataManager.getProjectGallery(project.id);
             this.currentDocImages = [...imgs];
@@ -387,7 +585,7 @@ class AdminPanel {
             this.formTitle.textContent = 'Tambah Karya / Kegiatan Baru';
             document.getElementById('form-project-id').value = '';
             document.getElementById('form-period').value = new Date().toLocaleDateString('id-ID', { month: 'short', year: 'numeric' });
-            document.getElementById('form-role').value = 'Full-Stack Builder';
+            document.getElementById('form-role').value = 'Web Developer & AI Builder';
             this.galleryLoadedForForm = true;
             this.formOverlay.classList.add('active');
             this.formOverlay.setAttribute('aria-hidden', 'false');
@@ -422,7 +620,6 @@ class AdminPanel {
         this.formSave.textContent = 'Menyimpan ke Cloud...';
 
         try {
-            // Auto-translate silently if user left English blank!
             if (descId && !descEn) {
                 try {
                     descEn = await I18n.autoTranslate(descId, 'id', 'en');
@@ -431,7 +628,6 @@ class AdminPanel {
                 }
             }
 
-            // Place brand-new entries at the very top (order: 0 -> normalized) unless editing
             let order = existing.order;
             if (isNew) {
                 const minOrder = existingList.reduce((min, p) => Math.min(min, p.order ?? 1), 1);
@@ -444,7 +640,7 @@ class AdminPanel {
                 category: document.getElementById('form-category').value,
                 status: document.getElementById('form-status').value,
                 period: document.getElementById('form-period').value.trim() || '2026',
-                role: document.getElementById('form-role').value.trim() || 'Full-Stack Builder',
+                role: document.getElementById('form-role').value.trim() || 'Web Developer & AI Builder',
                 stack: document.getElementById('form-stack').value.trim(),
                 tags,
                 description: descId,
@@ -452,7 +648,7 @@ class AdminPanel {
                 description_en: descEn,
                 liveUrl: document.getElementById('form-live-url').value.trim(),
                 githubUrl: document.getElementById('form-github-url').value.trim(),
-                image: this.currentImageBase64, // Respects empty string if user removed cover!
+                image: this.currentImageBase64,
                 order: order ?? Date.now(),
                 isOriginal: existing.isOriginal || false,
                 deleted: false
@@ -474,7 +670,6 @@ class AdminPanel {
         }
     }
 
-    // ─── Cover Image & Unlimited Multi-Image WebP Handlers ───
     async handleMainImage(file) {
         if (!file.type.startsWith('image/')) { alert('Pilih file gambar (JPG/PNG/WebP).'); return; }
         if (file.size > 8 * 1024 * 1024) { alert('Ukuran gambar mentah maksimal 8MB.'); return; }
@@ -554,7 +749,6 @@ class AdminPanel {
         this.renderMultiImagePreview();
     }
 
-    // ─── Profile Photo ───
     async handleProfileUpload(file) {
         if (!file.type.startsWith('image/')) { alert('Pilih file gambar.'); return; }
         const raw = await fileToBase64(file);
@@ -585,7 +779,6 @@ class AdminPanel {
         }
     }
 
-    // ─── Dual CV (ID & EN) ───
     async handleCVUpload(file, slot = 'id') {
         if (file.type !== 'application/pdf') { alert('File CV harus berformat PDF.'); return; }
         this.showToast(`Mengunggah CV (${slot.toUpperCase()})...`);

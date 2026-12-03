@@ -1,10 +1,10 @@
 // ═══════════════════════════════════════════════════════════════════
-// ═══ JAYYID JIDDAN — LIVING LUXURY PORTFOLIO ENGINE (v4) ═══
+// ═══ JAYYID JIDDAN — LIVING LUXURY PORTFOLIO ENGINE (v4.2) ═══
 // ═══════════════════════════════════════════════════════════════════
 
 const isTouch = window.matchMedia('(pointer: coarse)').matches;
 
-// ─── 1. SUBTLE AMBIENT AURORA DUST CANVAS (NO JAGGED LIGHTNING) ───
+// ─── 1. SUBTLE AMBIENT AURORA DUST CANVAS ───
 (function initAmbientCanvas() {
     const canvas = document.getElementById('ambient-canvas');
     if (!canvas) return;
@@ -19,14 +19,14 @@ const isTouch = window.matchMedia('(pointer: coarse)').matches;
     resize();
     window.addEventListener('resize', resize, { passive: true });
 
-    const count = isTouch ? 14 : 26;
+    const count = isTouch ? 14 : 24;
     const motes = Array.from({ length: count }, () => ({
         x: Math.random() * w,
         y: Math.random() * h,
-        r: Math.random() * 1.6 + 0.5,
+        r: Math.random() * 1.5 + 0.5,
         vx: (Math.random() - 0.5) * 0.14,
-        vy: -Math.random() * 0.16 - 0.03,
-        alpha: Math.random() * 0.28 + 0.06,
+        vy: -Math.random() * 0.15 - 0.03,
+        alpha: Math.random() * 0.26 + 0.06,
         phase: Math.random() * Math.PI * 2,
         speed: Math.random() * 0.012 + 0.004,
         emerald: Math.random() > 0.25
@@ -87,14 +87,13 @@ function initLocalClock() {
     setInterval(update, 1000);
 }
 
-// ─── 3. PRECISION RETICLE CURSOR & MAGNETIC INTERACTIONS (DESKTOP) ───
+// ─── 3. PRECISION RETICLE CURSOR & SPOTLIGHT ───
 let setupInteractiveEnhancements = () => {};
 
 (function initCursorAndSpotlight() {
     const dot = document.getElementById('cursor-dot');
     const ring = document.getElementById('cursor-ring');
 
-    // Mobile Scroll-Focus Observer (Replaces Hover on Touchscreens!)
     const mobileFocusObs = isTouch
         ? new IntersectionObserver((entries) => {
             entries.forEach(entry => {
@@ -124,14 +123,13 @@ let setupInteractiveEnhancements = () => {};
 
     setupInteractiveEnhancements = () => {
         if (!isTouch) {
-            document.querySelectorAll('a, button, .work-showcase-visual, .archive-row, .filter-chip').forEach(el => {
+            document.querySelectorAll('a, button, .work-showcase-visual, .archive-row').forEach(el => {
                 if (el.dataset.cursorBound) return;
                 el.dataset.cursorBound = '1';
                 el.addEventListener('mouseenter', onEnter);
                 el.addEventListener('mouseleave', onLeave);
             });
 
-            // Radial Spotlight Border/Surface Tracking
             document.querySelectorAll('[data-spotlight]').forEach(card => {
                 if (card.dataset.spotBound) return;
                 card.dataset.spotBound = '1';
@@ -142,7 +140,6 @@ let setupInteractiveEnhancements = () => {};
                 }, { passive: true });
             });
 
-            // Subtle Magnetic Pull on Primary Buttons
             document.querySelectorAll('[data-magnetic]').forEach(btn => {
                 if (btn.dataset.magBound) return;
                 btn.dataset.magBound = '1';
@@ -204,7 +201,6 @@ function initScrollTelemetry() {
         });
     }, { passive: true });
 
-    // Pause hero video offscreen to save battery & GPU
     if (heroVideo) {
         new IntersectionObserver((entries) => {
             entries.forEach(entry => {
@@ -214,7 +210,6 @@ function initScrollTelemetry() {
         }, { threshold: 0.05 }).observe(heroVideo);
     }
 
-    // Active Section Spy for Mobile Dock & Desktop Nav
     const sections = ['hero', 'about', 'projects', 'skills', 'experience', 'contact'];
     const dockItems = document.querySelectorAll('.dock-item[data-dock-section]');
     const navLinks = document.querySelectorAll('.nav-links a[href^="#"]');
@@ -309,7 +304,7 @@ function animateStats() {
     });
 }
 
-// ─── 6. MOBILE MENU & SMOOTH NAVIGATION ───
+// ─── 6. MOBILE MENU, SECRET FOOTER TRIGGER & SMOOTH NAVIGATION ───
 const hamburger = document.getElementById('hamburger');
 const mobileMenu = document.getElementById('mobile-menu');
 const mobileOverlay = document.getElementById('mobile-overlay');
@@ -331,13 +326,24 @@ hamburger?.addEventListener('click', () => {
 });
 document.getElementById('mobile-menu-close')?.addEventListener('click', closeMenu);
 mobileOverlay?.addEventListener('click', closeMenu);
-document.getElementById('mobile-admin-btn')?.addEventListener('click', () => {
-    closeMenu();
-    window.adminPanel?.open();
-});
-document.getElementById('footer-admin-btn')?.addEventListener('click', () => {
-    window.adminPanel?.open();
-});
+
+// Stealth Gesture: Tap Footer Logo 5x rapidly to open Admin Gate (invisible to snoopers!)
+(function initStealthFooterTap() {
+    const logo = document.getElementById('footer-secret-logo');
+    if (!logo) return;
+    let taps = 0;
+    let resetTimer = null;
+    logo.addEventListener('click', () => {
+        taps++;
+        clearTimeout(resetTimer);
+        if (taps >= 5) {
+            taps = 0;
+            window.adminPanel?.open();
+        } else {
+            resetTimer = setTimeout(() => { taps = 0; }, 2200);
+        }
+    });
+})();
 
 document.querySelectorAll('a[href^="#"]').forEach(anchor => {
     anchor.addEventListener('click', function(e) {
@@ -394,42 +400,20 @@ window.renderProfileImage = function() {
     frame.innerHTML = `<img src="${src}" alt="Jayyid Jiddan" loading="lazy">`;
 };
 
-// ─── 9. LIVING WORKS & ACTIVITY HUB (FILTERABLE + DUAL VIEW MODES) ───
-let activeFilter = 'all';
-let activeViewMode = 'showcase'; // 'showcase' | 'archive'
+// ─── 9. LIVING WORKS & ACTIVITY HUB (SHOWCASE & INDEX MODES) ───
+let activeViewMode = 'showcase';
 let currentOpenProjectId = null;
 
 function updateWorkCounters(allProjects) {
     const total = allProjects.length;
-    const countApp = allProjects.filter(p => I18n.localizeProject(p).resolvedCategory === 'app').length;
-    const countWork = allProjects.filter(p => I18n.localizeProject(p).resolvedCategory === 'work').length;
-    const countAct = allProjects.filter(p => I18n.localizeProject(p).resolvedCategory === 'activity').length;
-
     const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
     setTxt('nav-works-count', total);
     setTxt('hero-works-count', total);
-    setTxt('count-all', total);
-    setTxt('count-app', countApp);
-    setTxt('count-work', countWork);
-    setTxt('count-activity', countAct);
 
     const statWorks = document.getElementById('stat-works-number');
     if (statWorks) {
         statWorks.dataset.target = String(total);
         statWorks.textContent = String(total);
-    }
-
-    // Update Live Activity Pulse Bar with newest / ongoing entry
-    const ongoing = allProjects.find(p => p.status === 'ONGOING' || p.status === 'DEV');
-    const latest = ongoing || allProjects[0];
-    if (latest) {
-        const loc = I18n.localizeProject(latest);
-        setTxt('pulse-project-name', loc.title);
-        setTxt('pulse-project-meta', `· ${loc.resolvedCategoryLabel} (${loc.resolvedPeriod})`);
-        const pulseBtn = document.getElementById('pulse-action-btn');
-        if (pulseBtn) {
-            pulseBtn.onclick = () => window.openFullscreenProject(loc.id);
-        }
     }
 }
 
@@ -440,12 +424,9 @@ window.renderProjects = function() {
     const rawProjects = DataManager.getProjects();
     updateWorkCounters(rawProjects);
 
-    const localized = rawProjects.map(p => I18n.localizeProject(p));
-    const filtered = activeFilter === 'all'
-        ? localized
-        : localized.filter(p => p.resolvedCategory === activeFilter);
+    const items = rawProjects.map(p => I18n.localizeProject(p));
 
-    if (filtered.length === 0) {
+    if (items.length === 0) {
         container.innerHTML = `
             <div class="works-empty-state">
                 <p>${escapeHtml(I18n.t('works.empty'))}</p>
@@ -455,7 +436,7 @@ window.renderProjects = function() {
 
     if (activeViewMode === 'archive') {
         let rowsHtml = '<div class="works-archive-list">';
-        filtered.forEach((p, idx) => {
+        items.forEach((p, idx) => {
             const num = String(idx + 1).padStart(2, '0');
             const stackPreview = splitTechStack(p.stack).slice(0, 3).join(' · ');
             const statusClass = (p.status || 'LIVE').toLowerCase();
@@ -484,9 +465,8 @@ window.renderProjects = function() {
         rowsHtml += '</div>';
         container.innerHTML = rowsHtml;
     } else {
-        // Grand Editorial Showcase Mode
         let html = '<div class="works-showcase-list">';
-        filtered.forEach((p, idx) => {
+        items.forEach((p, idx) => {
             const num = String(idx + 1).padStart(2, '0');
             const isReversed = idx % 2 !== 0 ? 'is-reversed' : '';
             const statusClass = (p.status || 'LIVE').toLowerCase();
@@ -564,15 +544,6 @@ window.renderProjects = function() {
     setupInteractiveEnhancements();
 };
 
-// Filter & View Mode Bindings
-document.querySelectorAll('#works-filters .filter-chip').forEach(btn => {
-    btn.addEventListener('click', () => {
-        activeFilter = btn.getAttribute('data-filter') || 'all';
-        document.querySelectorAll('#works-filters .filter-chip').forEach(b => b.classList.toggle('active', b === btn));
-        window.renderProjects();
-    });
-});
-
 document.querySelectorAll('.works-view-toggle .view-mode-btn').forEach(btn => {
     btn.addEventListener('click', () => {
         activeViewMode = btn.getAttribute('data-view-mode') || 'showcase';
@@ -645,7 +616,6 @@ window.openFullscreenProject = async function(id) {
     const scrollArea = document.getElementById('project-fs-scrollarea');
     if (!overlay) return;
 
-    // Populate Header & Specs Immediately
     document.getElementById('fs-index-pill').textContent = String(pIdx + 1).padStart(2, '0');
     const statusClass = (p.status || 'LIVE').toLowerCase();
     document.getElementById('fs-status').innerHTML = `
@@ -687,7 +657,6 @@ window.openFullscreenProject = async function(id) {
     }
     document.getElementById('fs-links').innerHTML = linksHtml;
 
-    // Show cover image immediately
     stageIndex = 0;
     stageMediaList = p.image ? [p.image] : [];
     renderStageControls();
@@ -702,9 +671,8 @@ window.openFullscreenProject = async function(id) {
     overlay.setAttribute('aria-hidden', 'false');
     document.body.style.overflow = 'hidden';
 
-    // Lazy-load high-res documentation gallery from Cloud / IndexedDB
     const docImages = await DataManager.getProjectGallery(id);
-    if (currentOpenProjectId !== id) return; // user closed or switched
+    if (currentOpenProjectId !== id) return;
 
     const combined = [p.image, ...docImages].filter(Boolean);
     stageMediaList = combined;
@@ -742,7 +710,6 @@ document.getElementById('fs-stage-next')?.addEventListener('click', (e) => { e.s
 document.getElementById('fs-stage-zoom')?.addEventListener('click', (e) => { e.stopPropagation(); openLightbox(stageIndex); });
 document.getElementById('fs-main-img')?.addEventListener('click', () => openLightbox(stageIndex));
 
-// Touch Swipe on Stage
 (function bindSwipe(el, onLeft, onRight) {
     if (!el) return;
     let sx = 0, sy = 0;
@@ -764,7 +731,7 @@ document.getElementById('fs-main-img')?.addEventListener('click', () => openLigh
     () => updateStageSlide(stageIndex - 1)
 );
 
-// ─── 11. FULLSCREEN LIGHTBOX (WITH ZOOM & SWIPE) ───
+// ─── 11. FULLSCREEN LIGHTBOX ───
 let lbIndex = 0;
 let lbZoomed = false;
 
@@ -815,7 +782,6 @@ document.getElementById('lightbox-stage')?.addEventListener('click', (e) => {
     if (e.target.id === 'lightbox-stage') closeLightbox();
 });
 
-// Swipe inside Lightbox on Mobile
 (function bindLbSwipe() {
     const stage = document.getElementById('lightbox-stage');
     if (!stage) return;
@@ -876,7 +842,7 @@ function initCVButton() {
     });
 }
 
-// ─── 13. CONTACT FORM (EMAILJS + FALLBACK) ───
+// ─── 13. CONTACT FORM ───
 function initContactForm() {
     const contactForm = document.getElementById('contact-form');
     if (!contactForm) return;
@@ -925,12 +891,11 @@ function initContactForm() {
     });
 }
 
-// ─── 14. BOOTSTRAP ON DOM READY (FAST — DOES NOT WAIT FOR VIDEO) ───
+// ─── 14. BOOTSTRAP ───
 document.addEventListener('DOMContentLoaded', async () => {
     initLocalClock();
     I18n.init();
 
-    // Language Toggle Binding
     const langBtn = document.getElementById('lang-switch');
     if (sessionStorage.getItem('jj_lang_noticed') === '1') {
         langBtn?.classList.remove('has-attention');
@@ -958,7 +923,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     initContactForm();
     setupInteractiveEnhancements();
 
-    // Render immediately with local/fallback data, then update seamlessly when Cloud finishes
     window.renderProfileImage();
     window.renderProjects();
     scrambleElementText(document.getElementById('hero-display-name'), 'JAYYID JIDDAN', 36);
