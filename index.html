@@ -227,18 +227,36 @@
                         </blockquote>
 
                         <div class="stats-row" id="stats-row">
-                            <div class="stat-card" data-spotlight>
+                            <article class="stat-card" data-spotlight data-tilt>
+                                <span class="mod-corner mod-tl" aria-hidden="true"></span>
+                                <span class="mod-corner mod-br" aria-hidden="true"></span>
+                                <div class="stat-card-top">
+                                    <span class="stat-code">01 // WORKS</span>
+                                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+                                </div>
                                 <div class="stat-number" id="stat-works-number" data-target="5">5</div>
                                 <div class="stat-label" data-i18n="about.statWorks">Karya &amp; Aktivitas</div>
-                            </div>
-                            <div class="stat-card" data-spotlight>
+                            </article>
+                            <article class="stat-card" data-spotlight data-tilt>
+                                <span class="mod-corner mod-tl" aria-hidden="true"></span>
+                                <span class="mod-corner mod-br" aria-hidden="true"></span>
+                                <div class="stat-card-top">
+                                    <span class="stat-code">02 // GPA</span>
+                                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+                                </div>
                                 <div class="stat-number" data-target="3.52" data-decimal="true">0.00</div>
                                 <div class="stat-label" data-i18n="about.statGpa">IPK / 4.00</div>
-                            </div>
-                            <div class="stat-card" data-spotlight>
+                            </article>
+                            <article class="stat-card" data-spotlight data-tilt>
+                                <span class="mod-corner mod-tl" aria-hidden="true"></span>
+                                <span class="mod-corner mod-br" aria-hidden="true"></span>
+                                <div class="stat-card-top">
+                                    <span class="stat-code">03 // EXP</span>
+                                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+                                </div>
                                 <div class="stat-number" data-target="7" data-suffix="+">0</div>
                                 <div class="stat-label" data-i18n="about.statYears">Tahun Ngoding</div>
-                            </div>
+                            </article>
                         </div>
                     </div>
                 </div>
@@ -561,9 +579,11 @@
 
                         <div class="edu-vault-right">
                             <div class="edu-gauge-ring">
-                                <svg class="edu-gauge-svg" viewBox="0 0 160 160" aria-hidden="true">
-                                    <circle class="edu-gauge-track" cx="80" cy="80" r="68"></circle>
-                                    <circle class="edu-gauge-fill" id="edu-gauge-fill" cx="80" cy="80" r="68"></circle>
+                                <svg class="edu-gauge-svg" viewBox="0 0 220 220" aria-hidden="true">
+                                    <circle class="edu-gauge-track" cx="110" cy="110" r="68"></circle>
+                                    <circle class="edu-gauge-bloom" id="edu-gauge-bloom" cx="110" cy="110" r="68"></circle>
+                                    <circle class="edu-gauge-halo" id="edu-gauge-halo" cx="110" cy="110" r="68"></circle>
+                                    <circle class="edu-gauge-fill" id="edu-gauge-fill" cx="110" cy="110" r="68"></circle>
                                 </svg>
                                 <div class="edu-gauge-center">
                                     <div class="edu-gpa-number" id="gpa-number">3.52</div>
@@ -593,60 +613,75 @@
                         <p data-i18n="contact.infoDesc">Hubungi saya kapan saja melalui email, WhatsApp, atau formulir pesan instan di samping. Respons cepat untuk tawaran kerja dan proyek serius.</p>
 
                         <div class="contact-cards">
-                            <div class="contact-card" data-spotlight>
+                            <article class="contact-card" data-spotlight data-tilt>
+                                <span class="mod-corner mod-tl" aria-hidden="true"></span>
+                                <span class="mod-corner mod-br" aria-hidden="true"></span>
                                 <div class="contact-svg-box">
                                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
                                 </div>
                                 <div class="contact-card-body">
-                                    <span class="contact-card-label" data-i18n="contact.emailLabel">Email Resmi</span>
+                                    <span class="contact-card-label"><i class="ch-idx">01 //</i> <span data-i18n="contact.emailLabel">Email Resmi</span></span>
                                     <span class="contact-card-value">jayyidjiddan87@gmail.com</span>
                                 </div>
                                 <button type="button" class="contact-action-pill" onclick="copyToClipboard('jayyidjiddan87@gmail.com')">
                                     <span data-i18n="contact.copy">Salin</span>
                                 </button>
-                            </div>
+                            </article>
 
-                            <div class="contact-card" data-spotlight>
+                            <article class="contact-card" data-spotlight data-tilt>
+                                <span class="mod-corner mod-tl" aria-hidden="true"></span>
+                                <span class="mod-corner mod-br" aria-hidden="true"></span>
                                 <div class="contact-svg-box">
                                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
                                 </div>
                                 <div class="contact-card-body">
-                                    <span class="contact-card-label" data-i18n="contact.waLabel">WhatsApp Langsung</span>
+                                    <span class="contact-card-label"><i class="ch-idx">02 //</i> <span data-i18n="contact.waLabel">WhatsApp Langsung</span></span>
                                     <span class="contact-card-value">+62 831-1609-7928</span>
                                 </div>
                                 <a href="https://wa.me/6283116097928" target="_blank" rel="noopener noreferrer" class="contact-action-pill">
                                     <span data-i18n="contact.chat">Kirim Chat</span>
                                 </a>
-                            </div>
+                            </article>
 
-                            <div class="contact-card" data-spotlight>
+                            <article class="contact-card" data-spotlight data-tilt>
+                                <span class="mod-corner mod-tl" aria-hidden="true"></span>
+                                <span class="mod-corner mod-br" aria-hidden="true"></span>
                                 <div class="contact-svg-box">
                                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
                                 </div>
                                 <div class="contact-card-body">
-                                    <span class="contact-card-label" data-i18n="contact.locLabel">Domisili</span>
+                                    <span class="contact-card-label"><i class="ch-idx">03 //</i> <span data-i18n="contact.locLabel">Domisili</span></span>
                                     <span class="contact-card-value" data-i18n="contact.locValue">Deli Serdang, Sumatera Utara, Indonesia</span>
                                 </div>
-                            </div>
+                            </article>
                         </div>
                     </div>
 
                     <div class="contact-form-card reveal" data-spotlight>
+                        <span class="mod-corner mod-tl" aria-hidden="true"></span>
+                        <span class="mod-corner mod-br" aria-hidden="true"></span>
+                        <div class="contact-console-bar">
+                            <span class="console-tag">COMM // DIRECT DISPATCH</span>
+                            <span class="console-status" data-i18n="contact.consoleBadge">SIAP MERESPONS</span>
+                        </div>
                         <form id="contact-form">
                             <div class="form-group">
-                                <label for="contact-name" data-i18n="contact.formName">Nama Lengkap</label>
+                                <label for="contact-name"><i class="lbl-idx">01</i> <span data-i18n="contact.formName">Nama Lengkap</span></label>
                                 <input type="text" name="from_name" id="contact-name" data-i18n-placeholder="contact.formNamePh" placeholder="Masukkan nama Anda" required>
                             </div>
                             <div class="form-group">
-                                <label for="contact-email" data-i18n="contact.formEmail">Alamat Email</label>
+                                <label for="contact-email"><i class="lbl-idx">02</i> <span data-i18n="contact.formEmail">Alamat Email</span></label>
                                 <input type="email" name="from_email" id="contact-email" data-i18n-placeholder="contact.formEmailPh" placeholder="nama@perusahaan.com" required>
                             </div>
                             <div class="form-group">
-                                <label for="contact-message" data-i18n="contact.formMsg">Detail Pesan / Proyek</label>
+                                <label for="contact-message"><i class="lbl-idx">03</i> <span data-i18n="contact.formMsg">Detail Pesan / Proyek</span></label>
                                 <textarea name="message" id="contact-message" data-i18n-placeholder="contact.formMsgPh" placeholder="Ceritakan kebutuhan tim, tawaran posisi, atau ide proyek Anda..." required></textarea>
                             </div>
                             <button type="submit" class="submit-btn" id="submit-btn">
-                                <span class="btn-text" data-i18n="contact.submit">Kirim Pesan Sekarang</span>
+                                <span class="btn-text">
+                                    <span data-i18n="contact.submit">Kirim Pesan Sekarang</span>
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+                                </span>
                                 <span class="btn-loading" style="display:none;">
                                     <span class="spinner"></span>
                                     <span data-i18n="contact.sending">Mengirim Pesan...</span>

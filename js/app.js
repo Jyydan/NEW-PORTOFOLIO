@@ -4,12 +4,13 @@
 
 const isTouch = window.matchMedia('(pointer: coarse)').matches;
 
-// ─── 1. ATMOSPHERIC GENTLE RAIN + 3D HALILINTAR STORM CANVAS ───
+// ─── 1. ATMOSPHERIC GENTLE RAIN + 3D HALILINTAR STORM CANVAS (CONSTANT TIME-LOCKED SPEED) ───
 (function initLightningAndRainCanvas() {
     const canvas = document.getElementById('ambient-canvas');
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
-    let canvasActive = true;
+    let rafId = null;
+    let lastTime = performance.now();
     let w = 0, h = 0;
 
     function resizeCanvas() {
@@ -19,27 +20,22 @@ const isTouch = window.matchMedia('(pointer: coarse)').matches;
     resizeCanvas();
     window.addEventListener('resize', resizeCanvas, { passive: true });
 
-    document.addEventListener('visibilitychange', () => {
-        canvasActive = !document.hidden;
-        if (canvasActive) requestAnimationFrame(render);
-    });
-
     // 1A. Serene Gentle Raindrops ("Hujan Rintik Tenang") + Soft Micro-Ripples
-    const rainCount = isTouch ? 30 : 48;
+    const rainCount = isTouch ? 28 : 44;
     const ripples = [];
 
     function makeDrop(randomY) {
         const near = Math.random() > 0.55;
-        const speedY = near ? (4.6 + Math.random() * 2.1) : (2.9 + Math.random() * 1.5);
+        const speedY = near ? (4.1 + Math.random() * 1.6) : (2.6 + Math.random() * 1.2);
         return {
             x: Math.random() * ((w || 1600) + 120) - 60,
             y: randomY ? Math.random() * (h || 900) : (-20 - Math.random() * 180),
-            len: near ? (18 + Math.random() * 11) : (10 + Math.random() * 8),
+            len: near ? (17 + Math.random() * 10) : (10 + Math.random() * 7),
             vy: speedY,
-            vx: speedY * 0.09, // Calm, soothing diagonal breeze
-            alpha: near ? (0.16 + Math.random() * 0.1) : (0.08 + Math.random() * 0.06),
-            width: near ? 1.15 : 0.75,
-            emeraldTint: Math.random() > 0.72,
+            vx: speedY * 0.09,
+            alpha: near ? (0.15 + Math.random() * 0.09) : (0.08 + Math.random() * 0.05),
+            width: near ? 1.1 : 0.75,
+            emeraldTint: Math.random() > 0.74,
             near
         };
     }
@@ -53,15 +49,15 @@ const isTouch = window.matchMedia('(pointer: coarse)').matches;
         x: Math.random() * (w || 1600),
         y: Math.random() * (h || 900),
         size: Math.random() * 1.5 + 0.5,
-        vx: (Math.random() - 0.5) * 0.12,
-        vy: -Math.random() * 0.1 - 0.02,
+        vx: (Math.random() - 0.5) * 0.11,
+        vy: -Math.random() * 0.09 - 0.02,
         color: particleColors[Math.floor(Math.random() * particleColors.length)],
         alpha: Math.random() * 0.2 + 0.05,
         pulse: Math.random() * Math.PI * 2,
-        ps: Math.random() * 0.015 + 0.005
+        ps: Math.random() * 0.014 + 0.005
     }));
 
-    // 1C. Jagged Forked Halilintar / Lightning Bolts
+    // 1C. Jagged Forked Halilintar / Lightning Bolts (Time-Delta Normalized)
     const boltColors = ['#00FFA3', '#00E5FF', '#FF2D9B'];
 
     class LightStreak {
@@ -71,23 +67,24 @@ const isTouch = window.matchMedia('(pointer: coarse)').matches;
         }
         reset() {
             this.active = false;
-            this.timer = Math.random() * 80 + 48;
+            this.timer = Math.random() * 95 + 75;
             this.segments = [];
             this.branches = [];
             this.life = 0;
             this.maxLife = 18;
             this.color = boltColors[Math.floor(Math.random() * boltColors.length)];
         }
-        update() {
+        update(dt) {
             if (!this.active) {
-                this.timer--;
+                this.timer -= dt;
                 if (this.timer <= 0) {
                     this.active = true;
+                    this.life = 0;
                     this.generateBolt();
                 }
                 return;
             }
-            this.life++;
+            this.life += dt;
             if (this.life >= this.maxLife) this.reset();
         }
         generateBolt() {
@@ -139,8 +136,8 @@ const isTouch = window.matchMedia('(pointer: coarse)').matches;
         }
         draw() {
             if (!this.active) return;
-            const progress = 1 - this.life / this.maxLife;
-            const flicker = (this.life === 3 || this.life === 4) ? 0.42 : 1;
+            const progress = Math.max(0, 1 - this.life / this.maxLife);
+            const flicker = (this.life >= 2.5 && this.life <= 4.5) ? 0.42 : 1;
             const a = progress * flicker;
 
             ctx.lineCap = 'round';
@@ -181,29 +178,34 @@ const isTouch = window.matchMedia('(pointer: coarse)').matches;
     }
 
     const streaks = [
-        new LightStreak(16),
-        new LightStreak(58),
-        new LightStreak(105)
+        new LightStreak(18),
+        new LightStreak(65),
+        new LightStreak(115)
     ];
 
-    function render() {
-        if (!canvasActive) return;
+    function render(now) {
+        rafId = null;
+        if (document.hidden) return;
+
+        // True elapsed time delta normalized to 60Hz (16.6667ms = 1.0) — speed NEVER drifts or stacks!
+        const dt = Math.min(Math.max(((now || performance.now()) - lastTime) / 16.6667, 0.1), 2.2);
+        lastTime = now || performance.now();
+
         ctx.clearRect(0, 0, w, h);
 
-        // Check if any lightning bolt is flashing right now (illuminates raindrops subtly!)
         let stormFlash = 0;
         for (let i = 0; i < streaks.length; i++) {
             if (streaks[i].active) {
-                stormFlash = Math.max(stormFlash, (1 - streaks[i].life / streaks[i].maxLife) * 0.1);
+                stormFlash = Math.max(stormFlash, Math.max(0, 1 - streaks[i].life / streaks[i].maxLife) * 0.1);
             }
         }
 
-        // Draw serene gentle drizzle ("hujan rintik tenang")
+        // Serene constant-speed drizzle ("hujan rintik tenang")
         ctx.lineCap = 'round';
         for (let i = 0; i < raindrops.length; i++) {
             const d = raindrops[i];
-            d.x += d.vx;
-            d.y += d.vy;
+            d.x += d.vx * dt;
+            d.y += d.vy * dt;
 
             if (d.y > h + 10) {
                 if (d.near && ripples.length < 10 && Math.random() < 0.35) {
@@ -227,11 +229,11 @@ const isTouch = window.matchMedia('(pointer: coarse)').matches;
             ctx.stroke();
         }
 
-        // Draw delicate raindrop ripples
+        // Delicate raindrop ripples
         for (let i = ripples.length - 1; i >= 0; i--) {
             const rp = ripples[i];
-            rp.r += 0.36;
-            rp.alpha *= 0.94;
+            rp.r += 0.34 * dt;
+            rp.alpha *= Math.pow(0.94, dt);
             if (rp.r >= rp.maxR || rp.alpha < 0.015) {
                 ripples.splice(i, 1);
                 continue;
@@ -247,9 +249,9 @@ const isTouch = window.matchMedia('(pointer: coarse)').matches;
         // Ambient particles
         for (let i = 0; i < particles.length; i++) {
             const p = particles[i];
-            p.x += p.vx;
-            p.y += p.vy;
-            p.pulse += p.ps;
+            p.x += p.vx * dt;
+            p.y += p.vy * dt;
+            p.pulse += p.ps * dt;
             if (p.y < -10) { p.y = h + 10; p.x = Math.random() * w; }
             if (p.x < -10) p.x = w + 10;
             if (p.x > w + 10) p.x = -10;
@@ -269,14 +271,36 @@ const isTouch = window.matchMedia('(pointer: coarse)').matches;
 
         // Lightning / Halilintar streaks
         for (let i = 0; i < streaks.length; i++) {
-            streaks[i].update();
+            streaks[i].update(dt);
             streaks[i].draw();
         }
 
         ctx.globalAlpha = 1;
-        requestAnimationFrame(render);
+        rafId = requestAnimationFrame(render);
     }
-    requestAnimationFrame(render);
+
+    function startLoop() {
+        if (rafId !== null) return;
+        lastTime = performance.now();
+        rafId = requestAnimationFrame(render);
+    }
+
+    function stopLoop() {
+        if (rafId !== null) {
+            cancelAnimationFrame(rafId);
+            rafId = null;
+        }
+    }
+
+    document.addEventListener('visibilitychange', () => {
+        if (document.hidden) stopLoop();
+        else startLoop();
+    });
+    window.addEventListener('focus', () => {
+        lastTime = performance.now();
+    }, { passive: true });
+
+    startLoop();
 })();
 
 // ─── 2. REAL-TIME SUMATERA UTARA TELEMETRY CLOCK ───
@@ -340,7 +364,7 @@ let setupInteractiveEnhancements = () => {};
 
     setupInteractiveEnhancements = () => {
         if (!isTouch) {
-            document.querySelectorAll('a, button, .work-teaser-card, .archive-row, .arsenal-keycap, .arsenal-module, .chronicle-plate, .edu-vault-card').forEach(el => {
+            document.querySelectorAll('a, button, .work-teaser-card, .archive-row, .stat-card, .arsenal-keycap, .arsenal-module, .chronicle-plate, .edu-vault-card, .contact-card').forEach(el => {
                 if (el.dataset.cursorBound) return;
                 el.dataset.cursorBound = '1';
                 el.addEventListener('mouseenter', onEnter);
@@ -501,6 +525,8 @@ function initCounters() {
     let gpaAnimated = false;
     const gpaEl = document.getElementById('gpa-number');
     const gaugeFill = document.getElementById('edu-gauge-fill');
+    const gaugeHalo = document.getElementById('edu-gauge-halo');
+    const gaugeBloom = document.getElementById('edu-gauge-bloom');
     if (gpaEl) {
         new IntersectionObserver((entries) => {
             if (entries[0].isIntersecting && !gpaAnimated) {
@@ -512,9 +538,10 @@ function initCounters() {
                     const p = Math.min((now - start) / 1600, 1);
                     const ease = 1 - Math.pow(1 - p, 4);
                     gpaEl.textContent = (3.52 * ease).toFixed(2);
-                    if (gaugeFill) {
-                        gaugeFill.style.strokeDashoffset = `${circumference - (circumference - targetOffset) * ease}`;
-                    }
+                    const curOffset = `${circumference - (circumference - targetOffset) * ease}`;
+                    if (gaugeFill) gaugeFill.style.strokeDashoffset = curOffset;
+                    if (gaugeHalo) gaugeHalo.style.strokeDashoffset = curOffset;
+                    if (gaugeBloom) gaugeBloom.style.strokeDashoffset = curOffset;
                     if (p < 1) requestAnimationFrame(tick);
                 };
                 requestAnimationFrame(tick);
@@ -702,13 +729,13 @@ window.renderProjects = function() {
         rowsHtml += '</div>';
         container.innerHTML = rowsHtml;
     } else {
-        // Clean Logo-Only Project Teaser Grid (Zero Empty Side Bars — Full Gallery Opens on Click!)
+        // Architectural Blueprint Logo-Only Project Teaser Grid (Zero Empty Side Bars)
         let html = '<div class="works-teaser-grid">';
         items.forEach((p, idx) => {
             const num = String(idx + 1).padStart(2, '0');
             const statusClass = (p.status || 'LIVE').toLowerCase();
             const stackItems = splitTechStack(p.stack).slice(0, 3)
-                .map(s => `<span class="tech-chip">${escapeHtml(s)}</span>`).join('');
+                .map(s => `<span class="tech-chip"><i class="kc-led"></i>${escapeHtml(s)}</span>`).join('');
 
             const logoInner = p.image
                 ? `<img src="${p.image}" alt="${escapeHtml(p.title)}" class="work-logo-img" loading="lazy">`
@@ -721,14 +748,18 @@ window.renderProjects = function() {
                 : '';
 
             html += `
-            <article class="work-teaser-card reveal" data-spotlight data-project-id="${p.id}" onclick="openFullscreenProject('${p.id}')">
+            <article class="work-teaser-card reveal" data-spotlight data-tilt data-project-id="${p.id}" onclick="openFullscreenProject('${p.id}')">
+                <span class="mod-corner mod-tl" aria-hidden="true"></span>
+                <span class="mod-corner mod-br" aria-hidden="true"></span>
+                <span class="mod-watermark" aria-hidden="true">${num}</span>
+
                 <div class="work-teaser-top">
                     <div class="work-logo-emblem">
                         ${logoInner}
                     </div>
                     <div class="work-teaser-head">
                         <div class="work-meta-header">
-                            <span class="work-index-num">${num}</span>
+                            <span class="work-serial-tag">PRJ // ${num}</span>
                             <span class="status-pill status-${statusClass}">
                                 <span class="status-dot-mini"></span>
                                 ${escapeHtml(p.resolvedStatusLabel)}
