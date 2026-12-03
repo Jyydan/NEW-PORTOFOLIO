@@ -54,14 +54,19 @@ try {
     console.error('Firebase init error:', e);
 }
 
-// ═══ Initialize EmailJS ═══
+// ═══ Initialize EmailJS (Safe Lazy-Init Compatible with Async Script) ═══
 let emailjsReady = false;
-try {
-    if (typeof emailjs !== 'undefined' && EMAILJS_CONFIG.publicKey !== 'YOUR_PUBLIC_KEY') {
-        emailjs.init(EMAILJS_CONFIG.publicKey);
-        emailjsReady = true;
-        console.log('📧 EmailJS connected');
+function ensureEmailJS() {
+    if (emailjsReady) return true;
+    try {
+        if (typeof emailjs !== 'undefined' && EMAILJS_CONFIG.publicKey !== 'YOUR_PUBLIC_KEY') {
+            emailjs.init(EMAILJS_CONFIG.publicKey);
+            emailjsReady = true;
+            return true;
+        }
+    } catch (e) {
+        console.error('EmailJS init error:', e);
     }
-} catch (e) {
-    console.error('EmailJS init error:', e);
+    return false;
 }
+ensureEmailJS();

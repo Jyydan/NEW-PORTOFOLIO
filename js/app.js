@@ -185,11 +185,19 @@ const isTouch = window.matchMedia('(pointer: coarse)').matches;
 
     function render(now) {
         rafId = null;
-        if (document.hidden) return;
+        if (document.hidden || ambientPaused) return;
+
+        const cur = now || performance.now();
+        const elapsedMs = cur - lastTime;
+        // Cap redraws at 60fps so 120Hz/144Hz screens don't burn 2x+ CPU/GPU fill-rate
+        if (elapsedMs < 15.2) {
+            rafId = requestAnimationFrame(render);
+            return;
+        }
 
         // True elapsed time delta normalized to 60Hz (16.6667ms = 1.0) — speed NEVER drifts or stacks!
-        const dt = Math.min(Math.max(((now || performance.now()) - lastTime) / 16.6667, 0.1), 2.2);
-        lastTime = now || performance.now();
+        const dt = Math.min(Math.max(elapsedMs / 16.6667, 0.1), 2.2);
+        lastTime = cur;
 
         ctx.clearRect(0, 0, w, h);
 
@@ -200,8 +208,12 @@ const isTouch = window.matchMedia('(pointer: coarse)').matches;
             }
         }
 
-        // Serene constant-speed drizzle ("hujan rintik tenang")
+        // Serene constant-speed drizzle ("hujan rintik tenang") — batched into just 3 strokes for zero jank
         ctx.lineCap = 'round';
+        const farDrops = [];
+        const nearDrops = [];
+        const emeraldDrops = [];
+
         for (let i = 0; i < raindrops.length; i++) {
             const d = raindrops[i];
             d.x += d.vx * dt;
@@ -220,12 +232,45 @@ const isTouch = window.matchMedia('(pointer: coarse)').matches;
                 Object.assign(d, makeDrop(false));
             }
 
-            ctx.globalAlpha = Math.min(d.alpha + stormFlash, 0.42);
-            ctx.strokeStyle = d.emeraldTint ? '#8FFFD6' : '#C8E6FA';
-            ctx.lineWidth = d.width;
+            if (d.emeraldTint) emeraldDrops.push(d);
+            else if (d.near) nearDrops.push(d);
+            else farDrops.push(d);
+        }
+
+        if (farDrops.length) {
+            ctx.globalAlpha = Math.min(0.11 + stormFlash, 0.34);
+            ctx.strokeStyle = '#C8E6FA';
+            ctx.lineWidth = 0.75;
             ctx.beginPath();
-            ctx.moveTo(d.x, d.y);
-            ctx.lineTo(d.x - d.vx * (d.len / d.vy), d.y - d.len);
+            for (let i = 0; i < farDrops.length; i++) {
+                const d = farDrops[i];
+                ctx.moveTo(d.x, d.y);
+                ctx.lineTo(d.x - d.vx * (d.len / d.vy), d.y - d.len);
+            }
+            ctx.stroke();
+        }
+        if (nearDrops.length) {
+            ctx.globalAlpha = Math.min(0.2 + stormFlash, 0.42);
+            ctx.strokeStyle = '#C8E6FA';
+            ctx.lineWidth = 1.1;
+            ctx.beginPath();
+            for (let i = 0; i < nearDrops.length; i++) {
+                const d = nearDrops[i];
+                ctx.moveTo(d.x, d.y);
+                ctx.lineTo(d.x - d.vx * (d.len / d.vy), d.y - d.len);
+            }
+            ctx.stroke();
+        }
+        if (emeraldDrops.length) {
+            ctx.globalAlpha = Math.min(0.18 + stormFlash, 0.4);
+            ctx.strokeStyle = '#8FFFD6';
+            ctx.lineWidth = 0.95;
+            ctx.beginPath();
+            for (let i = 0; i < emeraldDrops.length; i++) {
+                const d = emeraldDrops[i];
+                ctx.moveTo(d.x, d.y);
+                ctx.lineTo(d.x - d.vx * (d.len / d.vy), d.y - d.len);
+            }
             ctx.stroke();
         }
 
@@ -279,8 +324,10 @@ const isTouch = window.matchMedia('(pointer: coarse)').matches;
         rafId = requestAnimationFrame(render);
     }
 
+    let ambientPaused = false;
+
     function startLoop() {
-        if (rafId !== null) return;
+        if (rafId !== null || ambientPaused || document.hidden) return;
         lastTime = performance.now();
         rafId = requestAnimationFrame(render);
     }
@@ -291,6 +338,12 @@ const isTouch = window.matchMedia('(pointer: coarse)').matches;
             rafId = null;
         }
     }
+
+    window.__setAmbientPaused = (paused) => {
+        ambientPaused = Boolean(paused);
+        if (ambientPaused) stopLoop();
+        else startLoop();
+    };
 
     document.addEventListener('visibilitychange', () => {
         if (document.hidden) stopLoop();
@@ -345,18 +398,26 @@ let setupInteractiveEnhancements = () => {};
 
     if (!isTouch && dot && ring) {
         let mx = -100, my = -100, rx = -100, ry = -100;
+        let cursorRaf = null;
+
+        function tickCursor() {
+            cursorRaf = null;
+            const dx = mx - rx;
+            const dy = my - ry;
+            rx += dx * 0.22;
+            ry += dy * 0.22;
+            ring.style.transform = `translate3d(${rx.toFixed(1)}px, ${ry.toFixed(1)}px, 0) translate(-50%, -50%)`;
+            if (Math.abs(dx) > 0.25 || Math.abs(dy) > 0.25) {
+                cursorRaf = requestAnimationFrame(tickCursor);
+            }
+        }
+
         document.addEventListener('mousemove', (e) => {
             mx = e.clientX;
             my = e.clientY;
             dot.style.transform = `translate3d(${mx}px, ${my}px, 0) translate(-50%, -50%)`;
+            if (!cursorRaf) cursorRaf = requestAnimationFrame(tickCursor);
         }, { passive: true });
-
-        (function tickCursor() {
-            rx += (mx - rx) * 0.16;
-            ry += (my - ry) * 0.16;
-            ring.style.transform = `translate3d(${rx}px, ${ry}px, 0) translate(-50%, -50%)`;
-            requestAnimationFrame(tickCursor);
-        })();
     }
 
     const onEnter = () => { dot?.classList.add('hover'); ring?.classList.add('hover'); };
@@ -374,25 +435,44 @@ let setupInteractiveEnhancements = () => {};
             document.querySelectorAll('[data-spotlight]').forEach(card => {
                 if (card.dataset.spotBound) return;
                 card.dataset.spotBound = '1';
+                let spotRaf = 0, lastX = 0, lastY = 0;
                 card.addEventListener('mousemove', (e) => {
-                    const rect = card.getBoundingClientRect();
-                    card.style.setProperty('--spot-x', `${e.clientX - rect.left}px`);
-                    card.style.setProperty('--spot-y', `${e.clientY - rect.top}px`);
+                    lastX = e.clientX;
+                    lastY = e.clientY;
+                    if (spotRaf) return;
+                    spotRaf = requestAnimationFrame(() => {
+                        spotRaf = 0;
+                        const rect = card.getBoundingClientRect();
+                        card.style.setProperty('--spot-x', `${lastX - rect.left}px`);
+                        card.style.setProperty('--spot-y', `${lastY - rect.top}px`);
+                    });
                 }, { passive: true });
             });
 
             document.querySelectorAll('[data-tilt]').forEach(panel => {
                 if (panel.dataset.tiltBound) return;
                 panel.dataset.tiltBound = '1';
+                let tiltRaf = 0, lx = 0, ly = 0;
+                panel.addEventListener('mouseenter', () => {
+                    panel.classList.add('is-tilting');
+                }, { passive: true });
                 panel.addEventListener('mousemove', (e) => {
-                    const r = panel.getBoundingClientRect();
-                    const px = (e.clientX - r.left) / r.width - 0.5;
-                    const py = (e.clientY - r.top) / r.height - 0.5;
-                    panel.style.transform = `perspective(900px) rotateX(${(-py * 5).toFixed(2)}deg) rotateY(${(px * 5).toFixed(2)}deg) translateY(-3px)`;
+                    lx = e.clientX;
+                    ly = e.clientY;
+                    if (tiltRaf) return;
+                    tiltRaf = requestAnimationFrame(() => {
+                        tiltRaf = 0;
+                        const r = panel.getBoundingClientRect();
+                        const px = (lx - r.left) / r.width - 0.5;
+                        const py = (ly - r.top) / r.height - 0.5;
+                        panel.style.transform = `perspective(900px) rotateX(${(-py * 5).toFixed(2)}deg) rotateY(${(px * 5).toFixed(2)}deg) translateY(-3px)`;
+                    });
                 }, { passive: true });
                 panel.addEventListener('mouseleave', () => {
+                    if (tiltRaf) { cancelAnimationFrame(tiltRaf); tiltRaf = 0; }
+                    panel.classList.remove('is-tilting');
                     panel.style.transform = '';
-                });
+                }, { passive: true });
             });
 
             document.querySelectorAll('[data-magnetic]').forEach(btn => {
@@ -432,25 +512,34 @@ function setupScrollReveal() {
     document.querySelectorAll('.reveal:not(.visible)').forEach(el => revealObs.observe(el));
 }
 
+let refreshScrollBounds = () => {};
+
 function initScrollTelemetry() {
     const navbar = document.getElementById('navbar');
     const progress = document.getElementById('scroll-progress');
     const heroVideo = document.getElementById('hero-video');
+    const marqueeTrack = document.querySelector('.arsenal-marquee-track');
     let ticking = false;
+    let cachedMaxScroll = Math.max(document.documentElement.scrollHeight - window.innerHeight, 1);
+    let cachedHeroLimit = window.innerHeight * 1.15;
+
+    refreshScrollBounds = () => {
+        cachedMaxScroll = Math.max(document.documentElement.scrollHeight - window.innerHeight, 1);
+        cachedHeroLimit = window.innerHeight * 1.15;
+    };
+    window.addEventListener('resize', refreshScrollBounds, { passive: true });
 
     window.addEventListener('scroll', () => {
         if (ticking) return;
         ticking = true;
         requestAnimationFrame(() => {
             const sy = window.scrollY;
-            const maxScroll = Math.max(document.documentElement.scrollHeight - window.innerHeight, 1);
-
             navbar?.classList.toggle('scrolled', sy > 36);
             if (progress) {
-                progress.style.transform = `scaleX(${Math.min(sy / maxScroll, 1)})`;
+                progress.style.transform = `scaleX(${Math.min(sy / cachedMaxScroll, 1)})`;
             }
-            if (!isTouch && heroVideo && sy < window.innerHeight * 1.2) {
-                heroVideo.style.transform = `translate3d(0, ${sy * 0.18}px, 0)`;
+            if (!isTouch && heroVideo && sy < cachedHeroLimit) {
+                heroVideo.style.transform = `translate3d(0, ${(sy * 0.18).toFixed(1)}px, 0)`;
             }
             ticking = false;
         });
@@ -463,6 +552,12 @@ function initScrollTelemetry() {
                 else heroVideo.pause();
             });
         }, { threshold: 0.05 }).observe(heroVideo);
+    }
+
+    if (marqueeTrack) {
+        new IntersectionObserver((entries) => {
+            marqueeTrack.style.animationPlayState = entries[0].isIntersecting ? 'running' : 'paused';
+        }, { rootMargin: '120px 0px' }).observe(marqueeTrack);
     }
 
     const sections = ['hero', 'about', 'projects', 'skills', 'experience', 'contact'];
@@ -534,11 +629,16 @@ function initCounters() {
                 const circumference = 2 * Math.PI * 68; // 427.26
                 const targetOffset = circumference * (1 - 3.52 / 4.0);
                 const start = performance.now();
+                let lastGpaTxt = '';
                 const tick = (now) => {
-                    const p = Math.min((now - start) / 1600, 1);
+                    const p = Math.min((now - start) / 1400, 1);
                     const ease = 1 - Math.pow(1 - p, 4);
-                    gpaEl.textContent = (3.52 * ease).toFixed(2);
-                    const curOffset = `${circumference - (circumference - targetOffset) * ease}`;
+                    const nextTxt = (3.52 * ease).toFixed(2);
+                    if (nextTxt !== lastGpaTxt) {
+                        lastGpaTxt = nextTxt;
+                        gpaEl.textContent = nextTxt;
+                    }
+                    const curOffset = `${(circumference - (circumference - targetOffset) * ease).toFixed(1)}`;
                     if (gaugeFill) gaugeFill.style.strokeDashoffset = curOffset;
                     if (gaugeHalo) gaugeHalo.style.strokeDashoffset = curOffset;
                     if (gaugeBloom) gaugeBloom.style.strokeDashoffset = curOffset;
@@ -556,12 +656,17 @@ function animateStats() {
         const isDec = stat.dataset.decimal === 'true';
         const suffix = stat.dataset.suffix || '';
         const start = performance.now();
-        const dur = 1500;
+        const dur = 1300;
+        let lastTxt = stat.textContent;
         function tick(now) {
             const p = Math.min((now - start) / dur, 1);
             const ease = 1 - Math.pow(1 - p, 4);
             const val = isDec ? (target * ease).toFixed(2) : Math.round(target * ease);
-            stat.textContent = `${val}${suffix}`;
+            const nextTxt = `${val}${suffix}`;
+            if (nextTxt !== lastTxt) {
+                lastTxt = nextTxt;
+                stat.textContent = nextTxt;
+            }
             if (p < 1) requestAnimationFrame(tick);
         }
         requestAnimationFrame(tick);
@@ -656,17 +761,21 @@ window.copyToClipboard = function(text) {
 };
 
 // ─── 8. PROFILE IMAGE RENDERER ───
+let _lastProfileSrc = '';
 window.renderProfileImage = function() {
     const frame = document.getElementById('about-image-frame');
     if (!frame) return;
     const customImg = DataManager.getProfileImage();
     const src = customImg || 'images/profile/Jaydan.png';
-    frame.innerHTML = `<img src="${src}" alt="Jayyid Jiddan" loading="lazy">`;
+    if (src === _lastProfileSrc && frame.querySelector('img')) return;
+    _lastProfileSrc = src;
+    frame.innerHTML = `<img src="${src}" alt="Jayyid Jiddan" loading="lazy" decoding="async">`;
 };
 
 // ─── 9. LIVING WORKS & ACTIVITY HUB (SHOWCASE & INDEX MODES) ───
 let activeViewMode = 'showcase';
 let currentOpenProjectId = null;
+let _lastProjectsSig = '';
 
 function updateWorkCounters(allProjects) {
     const total = allProjects.length;
@@ -681,12 +790,16 @@ function updateWorkCounters(allProjects) {
     }
 }
 
-window.renderProjects = function() {
+window.renderProjects = function(forceRender = false) {
     const container = document.getElementById('projects-grid');
     if (!container) return;
 
     const rawProjects = DataManager.getProjects();
     updateWorkCounters(rawProjects);
+
+    const sig = `${I18n.lang}|${activeViewMode}|` + rawProjects.map(p => `${p.id}:${p.updatedAt || p.order || 0}:${p.status || ''}:${p.stack || ''}:${(p.description || '').length}:${p.image ? p.image.length : 0}:${p.title}`).join(';');
+    if (!forceRender && sig === _lastProjectsSig) return;
+    _lastProjectsSig = sig;
 
     const items = rawProjects.map(p => I18n.localizeProject(p));
 
@@ -705,7 +818,7 @@ window.renderProjects = function() {
             const stackPreview = splitTechStack(p.stack).slice(0, 3).join(' · ');
             const statusClass = (p.status || 'LIVE').toLowerCase();
             const thumbHtml = p.image
-                ? `<img src="${p.image}" alt="${escapeHtml(p.title)}" loading="lazy">`
+                ? `<img src="${p.image}" alt="${escapeHtml(p.title)}" loading="lazy" decoding="async">`
                 : `<span class="archive-monogram">${escapeHtml(p.title.slice(0, 2).toUpperCase())}</span>`;
 
             rowsHtml += `
@@ -738,7 +851,7 @@ window.renderProjects = function() {
                 .map(s => `<span class="tech-chip"><i class="kc-led"></i>${escapeHtml(s)}</span>`).join('');
 
             const logoInner = p.image
-                ? `<img src="${p.image}" alt="${escapeHtml(p.title)}" class="work-logo-img" loading="lazy">`
+                ? `<img src="${p.image}" alt="${escapeHtml(p.title)}" class="work-logo-img" loading="lazy" decoding="async">`
                 : `<div class="work-logo-monogram">${escapeHtml(p.title.slice(0, 2).toUpperCase())}</div>`;
 
             const liveQuickBtn = p.liveUrl
@@ -790,6 +903,7 @@ window.renderProjects = function() {
 
     setupScrollReveal();
     setupInteractiveEnhancements();
+    refreshScrollBounds();
 };
 
 document.querySelectorAll('.works-view-toggle .view-mode-btn').forEach(btn => {
@@ -925,6 +1039,7 @@ window.openFullscreenProject = async function(id) {
     overlay.classList.add('active');
     overlay.setAttribute('aria-hidden', 'false');
     document.body.style.overflow = 'hidden';
+    window.__setAmbientPaused?.(true);
 
     const docImages = await DataManager.getProjectGallery(id);
     if (currentOpenProjectId !== id) return;
@@ -956,6 +1071,7 @@ function closeFullscreenProject() {
     overlay.setAttribute('aria-hidden', 'true');
     currentOpenProjectId = null;
     document.body.style.overflow = '';
+    window.__setAmbientPaused?.(false);
 }
 window.closeFullscreenProject = closeFullscreenProject;
 
@@ -1119,7 +1235,8 @@ function initContactForm() {
         const message = document.getElementById('contact-message').value.trim();
 
         try {
-            if (emailjsReady) {
+            const hasEmailJS = typeof ensureEmailJS === 'function' ? ensureEmailJS() : emailjsReady;
+            if (hasEmailJS) {
                 await emailjs.send(EMAILJS_CONFIG.serviceId, EMAILJS_CONFIG.templateId, {
                     from_name: name,
                     from_email: email,

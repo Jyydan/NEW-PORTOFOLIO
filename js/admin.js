@@ -298,6 +298,7 @@ class AdminPanel {
         this.overlay.classList.add('active');
         this.overlay.setAttribute('aria-hidden', 'false');
         document.body.style.overflow = 'hidden';
+        window.__setAmbientPaused?.(true);
         this.syncAuthUI();
     }
 
@@ -306,6 +307,7 @@ class AdminPanel {
         this.overlay.classList.remove('active');
         this.overlay.setAttribute('aria-hidden', 'true');
         document.body.style.overflow = '';
+        window.__setAmbientPaused?.(false);
     }
 
     syncAuthUI() {
@@ -316,9 +318,6 @@ class AdminPanel {
             if (this.loginScreen) this.loginScreen.style.display = 'none';
             if (this.dashboard) this.dashboard.style.display = 'block';
             this.renderProjectList();
-            this.updateProfilePreview();
-            this.renderDualCVInfo();
-            this.updateFirebaseStatus();
         } else {
             this.panelBox?.classList.add('is-locked');
             if (this.headerTitle) this.headerTitle.style.display = 'none';
