@@ -4,62 +4,213 @@
 
 const isTouch = window.matchMedia('(pointer: coarse)').matches;
 
-// ─── 1. SUBTLE AMBIENT AURORA DUST CANVAS ───
-(function initAmbientCanvas() {
+// ─── 1. 3D LIGHTNING / HALILINTAR STORM CANVAS (RESTORED & REFINED) ───
+(function initLightningStormCanvas() {
     const canvas = document.getElementById('ambient-canvas');
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
-    let active = true;
+    let canvasActive = true;
     let w = 0, h = 0;
 
-    function resize() {
+    function resizeCanvas() {
         w = canvas.width = window.innerWidth;
         h = canvas.height = window.innerHeight;
     }
-    resize();
-    window.addEventListener('resize', resize, { passive: true });
-
-    const count = isTouch ? 14 : 24;
-    const motes = Array.from({ length: count }, () => ({
-        x: Math.random() * w,
-        y: Math.random() * h,
-        r: Math.random() * 1.5 + 0.5,
-        vx: (Math.random() - 0.5) * 0.14,
-        vy: -Math.random() * 0.15 - 0.03,
-        alpha: Math.random() * 0.26 + 0.06,
-        phase: Math.random() * Math.PI * 2,
-        speed: Math.random() * 0.012 + 0.004,
-        emerald: Math.random() > 0.25
-    }));
+    resizeCanvas();
+    window.addEventListener('resize', resizeCanvas, { passive: true });
 
     document.addEventListener('visibilitychange', () => {
-        active = !document.hidden;
-        if (active) requestAnimationFrame(draw);
+        canvasActive = !document.hidden;
+        if (canvasActive) requestAnimationFrame(render);
     });
 
-    function draw() {
-        if (!active) return;
+    // Ambient glowing energy particles
+    const particleColors = ['#00FFA3', '#FF2D9B', '#FFE066', '#00E5FF'];
+    const particleCount = isTouch ? 15 : 22;
+    const particles = Array.from({ length: particleCount }, () => ({
+        x: Math.random() * (w || 1600),
+        y: Math.random() * (h || 900),
+        size: Math.random() * 1.5 + 0.5,
+        vx: (Math.random() - 0.5) * 0.12,
+        vy: -Math.random() * 0.1 - 0.02,
+        color: particleColors[Math.floor(Math.random() * particleColors.length)],
+        alpha: Math.random() * 0.22 + 0.06,
+        pulse: Math.random() * Math.PI * 2,
+        ps: Math.random() * 0.015 + 0.005
+    }));
+
+    // Jagged Forked Halilintar / Lightning Bolts
+    const boltColors = ['#00FFA3', '#00E5FF', '#FF2D9B'];
+
+    class LightStreak {
+        constructor(initialDelay) {
+            this.reset();
+            if (typeof initialDelay === 'number') this.timer = initialDelay;
+        }
+        reset() {
+            this.active = false;
+            this.timer = Math.random() * 75 + 45;
+            this.segments = [];
+            this.branches = [];
+            this.originX = 0;
+            this.life = 0;
+            this.maxLife = 18;
+            this.color = boltColors[Math.floor(Math.random() * boltColors.length)];
+        }
+        update() {
+            if (!this.active) {
+                this.timer--;
+                if (this.timer <= 0) {
+                    this.active = true;
+                    this.generateBolt();
+                }
+                return;
+            }
+            this.life++;
+            if (this.life >= this.maxLife) this.reset();
+        }
+        generateBolt() {
+            this.segments = [];
+            this.branches = [];
+
+            // On Hero view, strike on the left/right flanks so Jayyid's portrait stays clear
+            let x;
+            if (window.scrollY < h * 0.65) {
+                x = Math.random() < 0.5
+                    ? w * (0.06 + Math.random() * 0.26)
+                    : w * (0.68 + Math.random() * 0.26);
+            } else {
+                x = w * (0.06 + Math.random() * 0.88);
+            }
+            this.originX = x;
+
+            let y = 0;
+            const steps = 8;
+            const stepY = h / steps;
+
+            for (let i = 0; i < steps; i++) {
+                const nx = x + (Math.random() - 0.5) * 76;
+                const ny = y + stepY;
+                this.segments.push({ x1: x, y1: y, x2: nx, y2: ny });
+
+                // Spawn realistic halilintar fork branches off mid-segments
+                if ((i === 2 || i === 4) && Math.random() < 0.75) {
+                    let bx = nx;
+                    let by = ny;
+                    const dir = Math.random() < 0.5 ? -1 : 1;
+                    for (let b = 0; b < 3; b++) {
+                        const bnx = bx + dir * (18 + Math.random() * 34);
+                        const bny = by + stepY * (0.55 + Math.random() * 0.35);
+                        this.branches.push({ x1: bx, y1: by, x2: bnx, y2: bny });
+                        bx = bnx;
+                        by = bny;
+                    }
+                }
+
+                x = nx;
+                y = ny;
+            }
+        }
+        strokeList(list) {
+            ctx.beginPath();
+            for (let i = 0; i < list.length; i++) {
+                const s = list[i];
+                ctx.moveTo(s.x1, s.y1);
+                ctx.lineTo(s.x2, s.y2);
+            }
+            ctx.stroke();
+        }
+        draw() {
+            if (!this.active) return;
+            const progress = 1 - this.life / this.maxLife;
+            // Authentic lightning double-flash flicker
+            const flicker = (this.life === 3 || this.life === 4) ? 0.42 : 1;
+            const a = progress * flicker;
+
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+
+            // 1. Wide atmospheric plasma halo
+            ctx.globalAlpha = a * 0.12;
+            ctx.strokeStyle = this.color;
+            ctx.lineWidth = 8;
+            this.strokeList(this.segments);
+
+            // 2. Outer electric glow (main + forks)
+            ctx.globalAlpha = a * 0.28;
+            ctx.lineWidth = 3.6;
+            this.strokeList(this.segments);
+            if (this.branches.length) {
+                ctx.lineWidth = 2.2;
+                this.strokeList(this.branches);
+            }
+
+            // 3. Core colored bolt
+            ctx.globalAlpha = a * 0.65;
+            ctx.lineWidth = 1.6;
+            this.strokeList(this.segments);
+            if (this.branches.length) {
+                ctx.globalAlpha = a * 0.45;
+                ctx.lineWidth = 1;
+                this.strokeList(this.branches);
+            }
+
+            // 4. White-hot plasma center
+            ctx.globalAlpha = a * 0.95;
+            ctx.strokeStyle = '#FFFFFF';
+            ctx.lineWidth = 0.7;
+            this.strokeList(this.segments);
+            if (this.branches.length) {
+                ctx.globalAlpha = a * 0.65;
+                ctx.lineWidth = 0.45;
+                this.strokeList(this.branches);
+            }
+        }
+    }
+
+    const streaks = [
+        new LightStreak(16),
+        new LightStreak(58),
+        new LightStreak(105)
+    ];
+
+    function render() {
+        if (!canvasActive) return;
         ctx.clearRect(0, 0, w, h);
 
-        for (let i = 0; i < motes.length; i++) {
-            const m = motes[i];
-            m.x += m.vx;
-            m.y += m.vy;
-            m.phase += m.speed;
+        // Ambient particles
+        for (let i = 0; i < particles.length; i++) {
+            const p = particles[i];
+            p.x += p.vx;
+            p.y += p.vy;
+            p.pulse += p.ps;
+            if (p.y < -10) { p.y = h + 10; p.x = Math.random() * w; }
+            if (p.x < -10) p.x = w + 10;
+            if (p.x > w + 10) p.x = -10;
 
-            if (m.y < -10) { m.y = h + 10; m.x = Math.random() * w; }
-            if (m.x < -10) m.x = w + 10;
-            if (m.x > w + 10) m.x = -10;
-
-            const a = m.alpha * (0.65 + Math.sin(m.phase) * 0.35);
-            ctx.fillStyle = m.emerald ? `rgba(0, 255, 163, ${a})` : `rgba(148, 163, 184, ${a})`;
+            const a = p.alpha * (0.6 + Math.sin(p.pulse) * 0.4);
+            ctx.fillStyle = p.color;
+            ctx.globalAlpha = a;
             ctx.beginPath();
-            ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
+            ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.globalAlpha = a * 0.22;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.size * 4, 0, Math.PI * 2);
             ctx.fill();
         }
-        requestAnimationFrame(draw);
+
+        // Lightning / Halilintar streaks
+        for (let i = 0; i < streaks.length; i++) {
+            streaks[i].update();
+            streaks[i].draw();
+        }
+
+        ctx.globalAlpha = 1;
+        requestAnimationFrame(render);
     }
-    requestAnimationFrame(draw);
+    requestAnimationFrame(render);
 })();
 
 // ─── 2. REAL-TIME SUMATERA UTARA TELEMETRY CLOCK ───
