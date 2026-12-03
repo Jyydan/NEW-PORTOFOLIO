@@ -1,13 +1,25 @@
-// ═══════════════════════════════════════════════
-// ═══ ADMIN PANEL ═══
-// ═══════════════════════════════════════════════
+// ═══════════════════════════════════════════════════════════════════
+// ═══ CREATOR ADMIN STUDIO (v4) ═══
+// ═══ Salted SHA-256 Auth · WebP Unlimited Gallery · Auto-Translate ═══
+// ═══════════════════════════════════════════════════════════════════
+
+const ADMIN_SALT = 'jj_studio_v4_salt::';
+const ADMIN_HASH_HEX = 'acbff7cc81e1cf0ab86e5bcc8d66ae059d4ec9c3ae711330f19c175b46137736';
+
+async function sha256Hex(input) {
+    const enc = new TextEncoder().encode(input);
+    const buf = await crypto.subtle.digest('SHA-256', enc);
+    return Array.from(new Uint8Array(buf))
+        .map(b => b.toString(16).padStart(2, '0'))
+        .join('');
+}
 
 class AdminPanel {
     constructor() {
-        this.password = 'Anthropic87!';
-        this.isAuthenticated = sessionStorage.getItem('portfolio_admin_auth') === 'true';
+        this.isAuthenticated = sessionStorage.getItem('portfolio_admin_auth_v4') === '1';
         this.currentImageBase64 = '';
         this.currentDocImages = [];
+        this.galleryLoadedForForm = false;
 
         this.initDOM();
         this.bindEvents();
@@ -23,53 +35,42 @@ class AdminPanel {
         this.loginError = document.getElementById('admin-login-error');
         this.closeBtn = document.getElementById('admin-close');
 
-        // Tabs
         this.tabBtns = document.querySelectorAll('.admin-tab');
         this.tabContents = document.querySelectorAll('.admin-tab-content');
 
-        // Projects
         this.projectList = document.getElementById('admin-project-list');
         this.addBtn = document.getElementById('admin-add-btn');
 
-        // Form Modal
         this.formOverlay = document.getElementById('admin-form-overlay');
         this.form = document.getElementById('admin-form');
         this.formClose = document.getElementById('admin-form-close');
         this.formCancel = document.getElementById('admin-form-cancel');
         this.formSave = document.getElementById('admin-form-save');
         this.formTitle = document.getElementById('admin-form-title');
+        this.autoTranslateBtn = document.getElementById('btn-auto-translate');
 
-        // Main Image Upload
         this.imageZone = document.getElementById('project-image-zone');
         this.imageInput = document.getElementById('project-image-input');
         this.imagePreview = document.getElementById('project-image-preview');
 
-        // Multi-Image Upload
         this.multiImageZone = document.getElementById('multi-image-zone');
         this.multiImageInput = document.getElementById('multi-image-input');
         this.multiImagePreview = document.getElementById('multi-image-preview');
+        this.multiImageHint = document.getElementById('multi-image-hint');
 
-        // Profile
         this.profileUpload = document.getElementById('admin-profile-upload');
         this.profileInput = document.getElementById('profile-file-input');
         this.profileChangeBtn = document.getElementById('profile-change-btn');
         this.profileDeleteBtn = document.getElementById('profile-delete-btn');
 
-        // CV
-        this.cvCurrentInfo = document.getElementById('cv-current-info');
-        this.cvUploadZone = document.getElementById('cv-upload-zone');
-        this.cvFileInput = document.getElementById('cv-file-input');
-
-        // Export/Import
         this.exportBtn = document.getElementById('admin-export-btn');
         this.importBtn = document.getElementById('admin-import-btn');
         this.importInput = document.getElementById('import-file-input');
     }
 
     bindEvents() {
-        // Keyboard shortcuts
         document.addEventListener('keydown', (e) => {
-            if (e.ctrlKey && e.shiftKey && e.key === 'A') {
+            if (e.ctrlKey && e.shiftKey && (e.key === 'A' || e.key === 'a')) {
                 e.preventDefault();
                 this.open();
             }
@@ -79,67 +80,69 @@ class AdminPanel {
             }
         });
 
-        // Hash
         const checkHash = () => {
-            if (window.location.hash === '#admin') {
+            if (window.location.hash.toLowerCase() === '#admin') {
                 this.open();
-                history.replaceState(null, null, ' ');
+                history.replaceState(null, '', window.location.pathname + window.location.search);
             }
         };
         window.addEventListener('hashchange', checkHash);
         checkHash();
 
-        // Close
         this.closeBtn?.addEventListener('click', () => this.close());
-
-        // Login
         this.loginBtn?.addEventListener('click', () => this.login());
-        this.passwordInput?.addEventListener('keypress', (e) => {
+        this.passwordInput?.addEventListener('keydown', (e) => {
             if (e.key === 'Enter') this.login();
         });
 
-        // Tabs
         this.tabBtns.forEach(btn => {
             btn.addEventListener('click', () => this.switchTab(btn.dataset.tab));
         });
 
-        // Add Project
-        this.addBtn?.addEventListener('click', () => this.openForm());
-
-        // Form
+        this.addBtn?.addEventListener('click', () => this.openForm(null));
         this.formClose?.addEventListener('click', () => this.closeForm());
         this.formCancel?.addEventListener('click', (e) => { e.preventDefault(); this.closeForm(); });
         this.formSave?.addEventListener('click', (e) => { e.preventDefault(); this.saveProjectForm(); });
 
-        // Main Image Upload
-        if (this.imageZone) {
-            this.imageZone.addEventListener('click', () => this.imageInput?.click());
-            this.imageZone.addEventListener('dragover', (e) => { e.preventDefault(); this.imageZone.classList.add('dragover'); });
-            this.imageZone.addEventListener('dragleave', () => this.imageZone.classList.remove('dragover'));
-            this.imageZone.addEventListener('drop', (e) => {
-                e.preventDefault(); this.imageZone.classList.remove('dragover');
-                if (e.dataTransfer.files.length) this.handleMainImage(e.dataTransfer.files[0]);
-            });
-        }
-        this.imageInput?.addEventListener('change', (e) => {
-            if (e.target.files.length) this.handleMainImage(e.target.files[0]);
+        // 1-Click Auto-Translate ID -> EN
+        this.autoTranslateBtn?.addEventListener('click', async () => {
+            const srcEl = document.getElementById('form-description');
+            const dstEl = document.getElementById('form-description-en');
+            const text = srcEl?.value?.trim() || '';
+            if (!text) {
+                this.showToast('Isi deskripsi Bahasa Indonesia terlebih dahulu.');
+                srcEl?.focus();
+                return;
+            }
+            const labelSpan = this.autoTranslateBtn.querySelector('span');
+            const origText = labelSpan.textContent;
+            this.autoTranslateBtn.disabled = true;
+            labelSpan.textContent = 'Menerjemahkan...';
+            try {
+                const translated = await I18n.autoTranslate(text, 'id', 'en');
+                if (dstEl && translated) {
+                    dstEl.value = translated;
+                    this.showToast('Terjemahan Inggris otomatis terisi ✓');
+                }
+            } catch {
+                this.showToast('Gagal menerjemahkan otomatis. Silakan ketik manual.');
+            } finally {
+                this.autoTranslateBtn.disabled = false;
+                labelSpan.textContent = origText;
+            }
         });
 
-        // Multi-Image Upload
-        if (this.multiImageZone) {
-            this.multiImageZone.addEventListener('click', () => this.multiImageInput?.click());
-            this.multiImageZone.addEventListener('dragover', (e) => { e.preventDefault(); this.multiImageZone.classList.add('dragover'); });
-            this.multiImageZone.addEventListener('dragleave', () => this.multiImageZone.classList.remove('dragover'));
-            this.multiImageZone.addEventListener('drop', (e) => {
-                e.preventDefault(); this.multiImageZone.classList.remove('dragover');
-                this.handleMultiImages(e.dataTransfer.files);
-            });
-        }
-        this.multiImageInput?.addEventListener('change', (e) => {
-            if (e.target.files.length) this.handleMultiImages(e.target.files);
+        // Cover Image Upload
+        this.bindDropZone(this.imageZone, this.imageInput, (files) => {
+            if (files.length) this.handleMainImage(files[0]);
         });
 
-        // Profile
+        // Multi Documentation Upload (Up to 20 photos!)
+        this.bindDropZone(this.multiImageZone, this.multiImageInput, (files) => {
+            if (files.length) this.handleMultiImages(files);
+        });
+
+        // Profile Photo
         this.profileUpload?.addEventListener('click', () => this.profileInput?.click());
         this.profileChangeBtn?.addEventListener('click', () => this.profileInput?.click());
         this.profileInput?.addEventListener('change', (e) => {
@@ -147,57 +150,70 @@ class AdminPanel {
         });
         this.profileDeleteBtn?.addEventListener('click', () => this.deleteProfile());
 
-        // CV
-        if (this.cvUploadZone) {
-            this.cvUploadZone.addEventListener('click', () => this.cvFileInput?.click());
-            this.cvUploadZone.addEventListener('dragover', (e) => { e.preventDefault(); this.cvUploadZone.classList.add('dragover'); });
-            this.cvUploadZone.addEventListener('dragleave', () => this.cvUploadZone.classList.remove('dragover'));
-            this.cvUploadZone.addEventListener('drop', (e) => {
-                e.preventDefault(); this.cvUploadZone.classList.remove('dragover');
-                if (e.dataTransfer.files.length) this.handleCVUpload(e.dataTransfer.files[0]);
+        // Dual CV Zones (ID & EN)
+        ['id', 'en'].forEach(slot => {
+            const zone = document.getElementById(`cv-zone-${slot}`);
+            const input = document.getElementById(`cv-input-${slot}`);
+            this.bindDropZone(zone, input, (files) => {
+                if (files.length) this.handleCVUpload(files[0], slot);
             });
-        }
-        this.cvFileInput?.addEventListener('change', (e) => {
-            if (e.target.files.length) this.handleCVUpload(e.target.files[0]);
         });
 
-        // Export/Import
-        this.exportBtn?.addEventListener('click', () => {
-            DataManager.exportData();
-            this.showToast('Data berhasil di-export');
+        // Backup Export / Import
+        this.exportBtn?.addEventListener('click', async () => {
+            this.showToast('Menyiapkan file backup lengkap...');
+            await DataManager.exportData();
+            this.showToast('Backup JSON berhasil diunduh ✓');
         });
         this.importBtn?.addEventListener('click', () => this.importInput?.click());
         this.importInput?.addEventListener('change', (e) => {
-            if (e.target.files.length) {
-                const reader = new FileReader();
-                reader.onload = async (ev) => {
-                    const success = await DataManager.importData(ev.target.result);
-                    if (success) {
-                        this.showToast('Data berhasil diimport');
-                        this.renderProjectList();
-                        this.updateProfilePreview();
-                        this.renderCVInfo();
-                        window.renderProjects?.();
-                        window.renderProfileImage?.();
-                    } else {
-                        alert('Gagal mengimport data. Format JSON tidak valid.');
-                    }
-                };
-                reader.readAsText(e.target.files[0]);
-            }
+            if (!e.target.files.length) return;
+            const reader = new FileReader();
+            reader.onload = async (ev) => {
+                try {
+                    await DataManager.importData(ev.target.result);
+                    this.renderProjectList();
+                    this.updateProfilePreview();
+                    this.renderDualCVInfo();
+                    window.renderProjects?.();
+                    window.renderProfileImage?.();
+                    this.showToast('Data berhasil dipulihkan & disinkronkan ✓');
+                } catch {
+                    alert('Format JSON tidak valid.');
+                }
+            };
+            reader.readAsText(e.target.files[0]);
         });
     }
 
-    // ─── Auth ───
+    bindDropZone(zone, input, onFiles) {
+        if (!zone || !input) return;
+        zone.addEventListener('click', () => input.click());
+        zone.addEventListener('dragover', (e) => { e.preventDefault(); zone.classList.add('dragover'); });
+        zone.addEventListener('dragleave', () => zone.classList.remove('dragover'));
+        zone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            zone.classList.remove('dragover');
+            if (e.dataTransfer?.files?.length) onFiles(e.dataTransfer.files);
+        });
+        input.addEventListener('change', (e) => {
+            if (e.target.files?.length) onFiles(e.target.files);
+        });
+    }
+
     open() {
         if (!this.overlay) return;
         this.overlay.classList.add('active');
+        this.overlay.setAttribute('aria-hidden', 'false');
+        document.body.style.overflow = 'hidden';
         this.checkAuth();
     }
 
     close() {
         if (!this.overlay) return;
         this.overlay.classList.remove('active');
+        this.overlay.setAttribute('aria-hidden', 'true');
+        document.body.style.overflow = '';
     }
 
     checkAuth() {
@@ -206,114 +222,150 @@ class AdminPanel {
             if (this.dashboard) this.dashboard.style.display = 'block';
             this.renderProjectList();
             this.updateProfilePreview();
-            this.renderCVInfo();
+            this.renderDualCVInfo();
             this.updateFirebaseStatus();
         } else {
             if (this.loginScreen) this.loginScreen.style.display = 'block';
             if (this.dashboard) this.dashboard.style.display = 'none';
-            if (this.passwordInput) { this.passwordInput.value = ''; this.passwordInput.focus(); }
+            if (this.passwordInput) {
+                this.passwordInput.value = '';
+                setTimeout(() => this.passwordInput.focus(), 100);
+            }
         }
     }
 
-    login() {
-        if (this.passwordInput.value === this.password) {
+    async login() {
+        const val = this.passwordInput?.value || '';
+        const digest = await sha256Hex(ADMIN_SALT + val);
+        if (digest === ADMIN_HASH_HEX) {
             this.isAuthenticated = true;
-            sessionStorage.setItem('portfolio_admin_auth', 'true');
+            sessionStorage.setItem('portfolio_admin_auth_v4', '1');
             if (this.loginError) this.loginError.style.display = 'none';
             this.checkAuth();
-            this.showToast('Login berhasil ⚡');
+            this.showToast('Studio Unlocked ✓');
         } else {
             if (this.loginError) this.loginError.style.display = 'block';
-            this.passwordInput.value = '';
-            this.passwordInput.focus();
-            this.loginScreen?.animate([
-                { transform: 'translateX(0)' }, { transform: 'translateX(-10px)' },
-                { transform: 'translateX(10px)' }, { transform: 'translateX(-5px)' },
-                { transform: 'translateX(5px)' }, { transform: 'translateX(0)' }
-            ], { duration: 400 });
+            if (this.passwordInput) {
+                this.passwordInput.value = '';
+                this.passwordInput.focus();
+            }
+            this.loginScreen?.animate(
+                [
+                    { transform: 'translateX(0)' },
+                    { transform: 'translateX(-8px)' },
+                    { transform: 'translateX(8px)' },
+                    { transform: 'translateX(-4px)' },
+                    { transform: 'translateX(0)' }
+                ],
+                { duration: 320 }
+            );
         }
     }
 
-    // ─── Tabs ───
     switchTab(tabId) {
         this.tabBtns.forEach(btn => btn.classList.toggle('active', btn.dataset.tab === tabId));
-        this.tabContents.forEach(c => c.style.display = c.id === `tab-${tabId}` ? 'block' : 'none');
-        if (tabId === 'cv') this.renderCVInfo();
+        this.tabContents.forEach(c => { c.style.display = c.id === `tab-${tabId}` ? 'block' : 'none'; });
+        if (tabId === 'cv') this.renderDualCVInfo();
         if (tabId === 'profile') this.updateProfilePreview();
         if (tabId === 'data') this.updateFirebaseStatus();
     }
 
-    // ─── Project List ───
+    // ─── Project & Activity List ───
     renderProjectList() {
         if (!this.projectList) return;
         const projects = DataManager.getProjects();
 
-        if (projects.length === 0) {
-            this.projectList.innerHTML = `<div class="admin-empty"><div class="empty-icon">📁</div><p>Belum ada project</p></div>`;
+        if (!projects.length) {
+            this.projectList.innerHTML = `<div class="admin-empty"><p>Belum ada karya atau kegiatan.</p></div>`;
             return;
         }
 
-        let html = '';
-        projects.forEach(p => {
-            const badge = p.isOriginal ? '<span class="admin-badge">ORIGINAL</span>' : '';
-            const thumb = p.image ? `<img src="${p.image}">` : '<div style="font-size:1.2rem;color:var(--text-muted)">📝</div>';
-            const imgCount = (p.images || []).length;
-            const imgBadge = imgCount > 0 ? `<span class="admin-badge admin-badge-info">${imgCount} foto</span>` : '';
+        this.projectList.innerHTML = projects.map((p, idx) => {
+            const loc = I18n.localizeProject(p);
+            const thumb = p.image
+                ? `<img src="${p.image}" alt="">`
+                : `<span class="admin-thumb-fallback">${p.title.slice(0, 2).toUpperCase()}</span>`;
 
-            html += `
+            return `
             <div class="admin-project-item">
+                <div class="admin-order-btns">
+                    <button type="button" class="order-btn" data-dir="up" data-id="${p.id}" ${idx === 0 ? 'disabled' : ''} title="Move Up">↑</button>
+                    <button type="button" class="order-btn" data-dir="down" data-id="${p.id}" ${idx === projects.length - 1 ? 'disabled' : ''} title="Move Down">↓</button>
+                </div>
                 <div class="admin-project-thumb">${thumb}</div>
                 <div class="admin-project-info">
-                    <h4>${p.title} ${badge} ${imgBadge}</h4>
-                    <p>${p.description || ''}</p>
+                    <h4>
+                        ${p.title}
+                        <span class="admin-badge">${loc.resolvedCategoryLabel}</span>
+                        <span class="admin-badge admin-badge-info">${p.status || 'LIVE'}</span>
+                    </h4>
+                    <p>${loc.resolvedPeriod} · ${(p.description || '').slice(0, 90)}${(p.description || '').length > 90 ? '...' : ''}</p>
                 </div>
                 <div class="admin-project-actions">
-                    <button class="admin-icon-btn edit-btn" data-id="${p.id}" title="Edit">✏️</button>
-                    <button class="admin-icon-btn delete delete-btn" data-id="${p.id}" title="Delete">🗑️</button>
+                    <button type="button" class="admin-icon-btn edit-btn" data-id="${p.id}" title="Edit">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+                    </button>
+                    <button type="button" class="admin-icon-btn delete delete-btn" data-id="${p.id}" title="Hapus">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+                    </button>
                 </div>
             </div>`;
+        }).join('');
+
+        this.projectList.querySelectorAll('.order-btn').forEach(btn => {
+            btn.addEventListener('click', async () => {
+                await DataManager.reorderProject(btn.dataset.id, btn.dataset.dir);
+                this.renderProjectList();
+                window.renderProjects?.();
+            });
         });
 
-        this.projectList.innerHTML = html;
-
-        // Bind edit/delete
         this.projectList.querySelectorAll('.edit-btn').forEach(btn => {
             btn.addEventListener('click', () => {
-                const p = projects.find(pr => pr.id === btn.dataset.id);
-                if (p) this.openForm(p);
+                const proj = projects.find(x => x.id === btn.dataset.id);
+                if (proj) this.openForm(proj);
             });
         });
 
         this.projectList.querySelectorAll('.delete-btn').forEach(btn => {
             btn.addEventListener('click', async () => {
-                if (confirm('Yakin ingin menghapus project ini?')) {
+                if (confirm('Hapus karya/kegiatan ini secara permanen dari portofolio?')) {
                     await DataManager.deleteProject(btn.dataset.id);
                     this.renderProjectList();
                     window.renderProjects?.();
-                    this.showToast('Project dihapus');
+                    this.showToast('Entri berhasil dihapus');
                 }
             });
         });
     }
 
-    // ─── Project Form ───
-    openForm(project = null) {
+    // ─── Add / Edit Form ───
+    async openForm(project = null) {
         if (!this.formOverlay) return;
         this.form.reset();
         this.currentImageBase64 = '';
         this.currentDocImages = [];
+        this.galleryLoadedForForm = false;
+
         this.imagePreview.style.display = 'none';
+        this.imagePreview.innerHTML = '';
         this.imageZone.style.display = 'flex';
         this.renderMultiImagePreview();
 
         if (project) {
-            this.formTitle.textContent = 'Edit Project';
+            const loc = I18n.localizeProject(project);
+            const fb = PROJECT_I18N_FALLBACKS[project.id] || {};
+            this.formTitle.textContent = 'Edit Karya / Kegiatan';
             document.getElementById('form-project-id').value = project.id;
             document.getElementById('form-title').value = project.title || '';
+            document.getElementById('form-category').value = loc.resolvedCategory || 'app';
             document.getElementById('form-status').value = project.status || 'LIVE';
+            document.getElementById('form-period').value = project.period || fb.period_id || '2026';
+            document.getElementById('form-role').value = project.role || fb.role_id || 'Full-Stack Developer';
             document.getElementById('form-stack').value = project.stack || '';
             document.getElementById('form-tags').value = (project.tags || []).join(', ');
-            document.getElementById('form-description').value = project.description || '';
+            document.getElementById('form-description').value = project.description_id || project.description || '';
+            document.getElementById('form-description-en').value = project.description_en || fb.description_en || '';
             document.getElementById('form-live-url').value = project.liveUrl || '';
             document.getElementById('form-github-url').value = project.githubUrl || '';
 
@@ -321,73 +373,127 @@ class AdminPanel {
                 this.currentImageBase64 = project.image;
                 this.setPreviewImage(project.image);
             }
-            if (project.images && project.images.length > 0) {
-                this.currentDocImages = [...project.images];
-                this.renderMultiImagePreview();
-            }
-        } else {
-            this.formTitle.textContent = 'Tambah Project Baru';
-            document.getElementById('form-project-id').value = '';
-        }
 
-        this.formOverlay.classList.add('active');
+            this.formOverlay.classList.add('active');
+            this.formOverlay.setAttribute('aria-hidden', 'false');
+
+            // Load existing gallery photos cleanly
+            if (this.multiImageHint) this.multiImageHint.textContent = 'Memuat foto dokumentasi dari Cloud...';
+            const imgs = await DataManager.getProjectGallery(project.id);
+            this.currentDocImages = [...imgs];
+            this.galleryLoadedForForm = true;
+            this.renderMultiImagePreview();
+        } else {
+            this.formTitle.textContent = 'Tambah Karya / Kegiatan Baru';
+            document.getElementById('form-project-id').value = '';
+            document.getElementById('form-period').value = new Date().toLocaleDateString('id-ID', { month: 'short', year: 'numeric' });
+            document.getElementById('form-role').value = 'Full-Stack Builder';
+            this.galleryLoadedForForm = true;
+            this.formOverlay.classList.add('active');
+            this.formOverlay.setAttribute('aria-hidden', 'false');
+        }
     }
 
     closeForm() {
         this.formOverlay?.classList.remove('active');
+        this.formOverlay?.setAttribute('aria-hidden', 'true');
     }
 
     async saveProjectForm() {
         const title = document.getElementById('form-title').value.trim();
-        if (!title) { alert('Nama project wajib diisi!'); return; }
+        if (!title) {
+            alert('Judul karya / kegiatan wajib diisi!');
+            return;
+        }
 
-        const id = document.getElementById('form-project-id').value || 'proj_' + Date.now();
+        const isNew = !document.getElementById('form-project-id').value;
+        const id = document.getElementById('form-project-id').value || `work_${Date.now()}`;
+        const existingList = DataManager.getProjects();
+        const existing = existingList.find(p => p.id === id) || {};
+
         const tagsRaw = document.getElementById('form-tags').value;
         const tags = tagsRaw ? tagsRaw.split(',').map(t => t.trim()).filter(Boolean) : [];
-        const existing = DataManager.getProjects().find(p => p.id === id) || {};
 
-        const projectData = {
-            id,
-            title,
-            status: document.getElementById('form-status').value,
-            tags,
-            description: document.getElementById('form-description').value,
-            liveUrl: document.getElementById('form-live-url').value,
-            githubUrl: document.getElementById('form-github-url').value,
-            stack: document.getElementById('form-stack').value,
-            image: this.currentImageBase64 || existing.image || '',
-            images: this.currentDocImages.length > 0 ? this.currentDocImages : (existing.images || []),
-            order: existing.order || Date.now(),
-            isOriginal: existing.isOriginal || false
-        };
+        const descId = document.getElementById('form-description').value.trim();
+        let descEn = document.getElementById('form-description-en').value.trim();
 
-        await DataManager.saveProject(projectData);
-        this.closeForm();
-        this.renderProjectList();
-        window.renderProjects?.();
-        this.showToast('Project berhasil disimpan ✓');
+        this.formSave.disabled = true;
+        const origLabel = this.formSave.textContent;
+        this.formSave.textContent = 'Menyimpan ke Cloud...';
+
+        try {
+            // Auto-translate silently if user left English blank!
+            if (descId && !descEn) {
+                try {
+                    descEn = await I18n.autoTranslate(descId, 'id', 'en');
+                } catch {
+                    descEn = descId;
+                }
+            }
+
+            // Place brand-new entries at the very top (order: 0 -> normalized) unless editing
+            let order = existing.order;
+            if (isNew) {
+                const minOrder = existingList.reduce((min, p) => Math.min(min, p.order ?? 1), 1);
+                order = minOrder - 1;
+            }
+
+            const projectData = {
+                id,
+                title,
+                category: document.getElementById('form-category').value,
+                status: document.getElementById('form-status').value,
+                period: document.getElementById('form-period').value.trim() || '2026',
+                role: document.getElementById('form-role').value.trim() || 'Full-Stack Builder',
+                stack: document.getElementById('form-stack').value.trim(),
+                tags,
+                description: descId,
+                description_id: descId,
+                description_en: descEn,
+                liveUrl: document.getElementById('form-live-url').value.trim(),
+                githubUrl: document.getElementById('form-github-url').value.trim(),
+                image: this.currentImageBase64, // Respects empty string if user removed cover!
+                order: order ?? Date.now(),
+                isOriginal: existing.isOriginal || false,
+                deleted: false
+            };
+
+            const galleryToSave = this.galleryLoadedForForm ? this.currentDocImages : null;
+            await DataManager.saveProject(projectData, galleryToSave);
+
+            this.closeForm();
+            this.renderProjectList();
+            window.renderProjects?.();
+            this.showToast('Tersimpan permanen di Cloud ✓');
+        } catch (e) {
+            console.error('Save error:', e);
+            alert('Gagal menyimpan ke Cloud: ' + e.message);
+        } finally {
+            this.formSave.disabled = false;
+            this.formSave.textContent = origLabel;
+        }
     }
 
-    // ─── Main Image ───
+    // ─── Cover Image & Unlimited Multi-Image WebP Handlers ───
     async handleMainImage(file) {
-        if (!file.type.match('image.*')) { alert('File harus berupa gambar'); return; }
-        if (file.size > 2 * 1024 * 1024) { alert('Ukuran file maksimal 2MB'); return; }
-        const base64 = await fileToBase64(file);
-        const resized = await resizeImage(base64, 1200);
-        this.currentImageBase64 = resized;
-        this.setPreviewImage(resized);
+        if (!file.type.startsWith('image/')) { alert('Pilih file gambar (JPG/PNG/WebP).'); return; }
+        if (file.size > 8 * 1024 * 1024) { alert('Ukuran gambar mentah maksimal 8MB.'); return; }
+        const raw = await fileToBase64(file);
+        const webp = await compressImage(raw, 1280, 0.82);
+        this.currentImageBase64 = webp;
+        this.setPreviewImage(webp);
     }
 
     setPreviewImage(base64) {
         this.imageZone.style.display = 'none';
         this.imagePreview.innerHTML = `
-            <img src="${base64}">
-            <button class="image-preview-remove" onclick="adminPanel.removePreviewImage(event)">✕</button>`;
+            <img src="${base64}" alt="Cover Preview">
+            <button type="button" class="image-preview-remove" onclick="adminPanel.removePreviewImage(event)" title="Hapus Gambar">✕</button>`;
         this.imagePreview.style.display = 'block';
     }
 
     removePreviewImage(e) {
-        if (e) e.preventDefault();
+        e?.preventDefault();
         this.currentImageBase64 = '';
         this.imagePreview.style.display = 'none';
         this.imagePreview.innerHTML = '';
@@ -395,178 +501,162 @@ class AdminPanel {
         if (this.imageInput) this.imageInput.value = '';
     }
 
-    // ─── Multi-Image ───
     async handleMultiImages(files) {
-        const remaining = 10 - this.currentDocImages.length;
-        if (remaining <= 0) { alert('Maksimal 10 foto dokumentasi'); return; }
-
-        const filesToProcess = Array.from(files).slice(0, remaining);
-        for (const file of filesToProcess) {
-            if (!file.type.match('image.*')) continue;
-            if (file.size > 2 * 1024 * 1024) continue;
-            try {
-                const base64 = await fileToBase64(file);
-                const resized = await resizeImage(base64, 1200);
-                this.currentDocImages.push(resized);
-            } catch (e) { console.error('Image process error:', e); }
+        const maxPhotos = 20;
+        const remaining = maxPhotos - this.currentDocImages.length;
+        if (remaining <= 0) {
+            alert(`Maksimal ${maxPhotos} foto dokumentasi per karya.`);
+            return;
         }
 
+        const list = Array.from(files).slice(0, remaining);
+        if (this.multiImageHint) this.multiImageHint.textContent = `Mengompres ${list.length} foto ke WebP...`;
+
+        for (const file of list) {
+            if (!file.type.startsWith('image/')) continue;
+            if (file.size > 10 * 1024 * 1024) continue;
+            try {
+                const raw = await fileToBase64(file);
+                const webp = await compressImage(raw, 1500, 0.82);
+                this.currentDocImages.push(webp);
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        this.galleryLoadedForForm = true;
         this.renderMultiImagePreview();
         if (this.multiImageInput) this.multiImageInput.value = '';
     }
 
     renderMultiImagePreview() {
         if (!this.multiImagePreview) return;
-        if (this.currentDocImages.length === 0) {
+        if (this.multiImageHint) {
+            this.multiImageHint.textContent = `${this.currentDocImages.length}/20 foto · Otomatis WebP & bebas batas 1MB`;
+        }
+        if (!this.currentDocImages.length) {
             this.multiImagePreview.innerHTML = '';
             return;
         }
-
         this.multiImagePreview.innerHTML = this.currentDocImages.map((img, i) => `
             <div class="multi-image-item">
-                <img src="${img}" alt="Doc ${i + 1}">
-                <button class="multi-image-remove" onclick="adminPanel.removeDocImage(${i}, event)">✕</button>
+                <img src="${img}" alt="Foto ${i + 1}">
+                <button type="button" class="multi-image-remove" onclick="adminPanel.removeDocImage(${i}, event)" title="Hapus">✕</button>
             </div>
         `).join('');
-
-        // Update counter
-        const zone = this.multiImageZone;
-        if (zone) {
-            const hint = zone.querySelector('.upload-hint');
-            if (hint) hint.textContent = `${this.currentDocImages.length}/10 foto — JPG, PNG, WebP — Max 2MB per foto`;
-        }
     }
 
     removeDocImage(index, e) {
-        if (e) e.preventDefault();
-        if (e) e.stopPropagation();
+        e?.preventDefault();
+        e?.stopPropagation();
         this.currentDocImages.splice(index, 1);
+        this.galleryLoadedForForm = true;
         this.renderMultiImagePreview();
     }
 
-    // ─── Profile ───
+    // ─── Profile Photo ───
     async handleProfileUpload(file) {
-        if (!file.type.match('image.*')) { alert('File harus berupa gambar'); return; }
-        if (file.size > 2 * 1024 * 1024) { alert('Ukuran file maksimal 2MB'); return; }
-
-        const base64 = await fileToBase64(file);
-        const resized = await resizeImage(base64, 500);
-        await DataManager.saveProfileImage(resized);
+        if (!file.type.startsWith('image/')) { alert('Pilih file gambar.'); return; }
+        const raw = await fileToBase64(file);
+        const webp = await compressImage(raw, 720, 0.85);
+        await DataManager.saveProfileImage(webp);
         this.updateProfilePreview();
         window.renderProfileImage?.();
         this.showToast('Foto profil diperbarui ✓');
     }
 
     async deleteProfile() {
-        if (!confirm('Yakin ingin menghapus foto profil?')) return;
+        if (!confirm('Reset ke foto profil bawaan?')) return;
         await DataManager.deleteProfileImage();
         this.updateProfilePreview();
         window.renderProfileImage?.();
-        this.showToast('Foto profil dihapus');
+        this.showToast('Foto profil direset');
     }
 
     updateProfilePreview() {
         if (!this.profileUpload) return;
         const img = DataManager.getProfileImage();
         if (img) {
-            this.profileUpload.innerHTML = `<img src="${img}" style="width:100%;height:100%;object-fit:cover;">`;
+            this.profileUpload.innerHTML = `<img src="${img}" alt="Profile">`;
             if (this.profileDeleteBtn) this.profileDeleteBtn.style.display = 'inline-flex';
         } else {
-            this.profileUpload.innerHTML = '<span class="profile-upload-hint">Klik untuk upload foto</span>';
+            this.profileUpload.innerHTML = `<img src="images/profile/Jaydan.png" alt="Default Profile">`;
             if (this.profileDeleteBtn) this.profileDeleteBtn.style.display = 'none';
         }
     }
 
-    // ─── CV ───
-    async handleCVUpload(file) {
-        if (file.type !== 'application/pdf') { alert('File harus berupa PDF'); return; }
-        if (file.size > 3 * 1024 * 1024) { alert('Ukuran file maksimal 3MB'); return; }
-
-        this.showToast('Mengupload CV...');
+    // ─── Dual CV (ID & EN) ───
+    async handleCVUpload(file, slot = 'id') {
+        if (file.type !== 'application/pdf') { alert('File CV harus berformat PDF.'); return; }
+        this.showToast(`Mengunggah CV (${slot.toUpperCase()})...`);
         try {
-            await DataManager.saveCV(file);
-            this.renderCVInfo();
-            this.showToast('CV berhasil diupload ✓');
-        } catch (e) {
-            console.error('CV upload error:', e);
-            alert('Gagal mengupload CV');
+            await DataManager.saveCV(file, slot);
+            this.renderDualCVInfo();
+            this.showToast(`CV (${slot.toUpperCase()}) berhasil disimpan ✓`);
+        } catch (err) {
+            alert(err.message || 'Gagal mengunggah CV.');
         }
     }
 
-    renderCVInfo() {
-        if (!this.cvCurrentInfo) return;
-        const cv = DataManager.getCV();
+    renderDualCVInfo() {
+        ['id', 'en'].forEach(slot => {
+            const box = document.getElementById(`cv-info-${slot}`);
+            if (!box) return;
+            const meta = DataManager.getSpecificCVMeta(slot);
+            if (meta) {
+                const kb = meta.size ? `${(meta.size / 1024).toFixed(0)} KB · ` : '';
+                const dateStr = meta.uploadDate
+                    ? new Date(meta.uploadDate).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })
+                    : 'Tersimpan';
+                box.innerHTML = `
+                    <div class="cv-file-card">
+                        <div class="cv-file-info">
+                            <div class="cv-name">${meta.filename || `CV_${slot.toUpperCase()}.pdf`}</div>
+                            <div class="cv-date">${kb}${dateStr}</div>
+                        </div>
+                        <div class="cv-file-actions">
+                            <button type="button" class="admin-btn" onclick="adminPanel.previewCV('${slot}')">Lihat</button>
+                            <button type="button" class="admin-btn admin-btn-danger" onclick="adminPanel.deleteCV('${slot}')">Hapus</button>
+                        </div>
+                    </div>`;
+            } else {
+                const fallbackNote = slot === 'id'
+                    ? 'Menggunakan CV bawaan repositori (siap diunduh).'
+                    : 'Belum diunggah (otomatis fallback ke CV Indonesia).';
+                box.innerHTML = `<div class="cv-empty-state"><p>${fallbackNote}</p></div>`;
+            }
+        });
+    }
 
-        if (cv) {
-            const date = new Date(cv.uploadDate).toLocaleDateString('id-ID', {
-                day: 'numeric', month: 'long', year: 'numeric'
-            });
-            const size = (cv.size / 1024).toFixed(1);
-
-            this.cvCurrentInfo.innerHTML = `
-            <div class="cv-file-card">
-                <div class="cv-file-info">
-                    <div class="cv-icon">📄</div>
-                    <div>
-                        <div class="cv-name">${cv.filename || 'CV.pdf'}</div>
-                        <div class="cv-date">${size} KB · Diupload ${date}</div>
-                    </div>
-                </div>
-                <div class="cv-file-actions">
-                    <button class="admin-btn" onclick="adminPanel.previewCV()">👁️ Preview</button>
-                    <button class="admin-btn admin-btn-danger" onclick="adminPanel.deleteCV()">🗑️ Hapus</button>
-                </div>
-            </div>`;
-        } else {
-            this.cvCurrentInfo.innerHTML = `
-            <div class="cv-empty-state">
-                <div class="cv-empty-icon">📄</div>
-                <p>Belum ada CV yang diupload</p>
-                <p class="admin-hint">Upload CV agar pengunjung bisa download dari halaman utama</p>
-            </div>`;
+    async previewCV(slot) {
+        const cv = await DataManager.downloadCVData(slot);
+        if (cv && (cv.data || cv.url)) {
+            window.open(cv.data || cv.url, '_blank');
         }
     }
 
-    previewCV() {
-        const cv = DataManager.getCV();
-        if (cv && (cv.url || cv.data)) {
-            window.open(cv.url || cv.data, '_blank');
-        }
+    async deleteCV(slot) {
+        if (!confirm(`Hapus CV versi ${slot.toUpperCase()} dari Cloud?`)) return;
+        await DataManager.deleteCV(slot);
+        this.renderDualCVInfo();
+        this.showToast(`CV (${slot.toUpperCase()}) dihapus`);
     }
 
-    async deleteCV() {
-        if (!confirm('Yakin ingin menghapus CV?')) return;
-        await DataManager.deleteCV();
-        this.renderCVInfo();
-        this.showToast('CV dihapus');
-    }
-
-    // ─── Firebase Status ───
     updateFirebaseStatus() {
         const el = document.getElementById('firebase-status');
         if (!el) return;
-
         if (firebaseReady) {
-            el.innerHTML = '<span class="status-dot status-online"></span><span>Firebase Connected</span>';
+            el.innerHTML = '<span class="status-dot status-online"></span><span>Cloud Database Aktif &amp; Terhubung (Always-On)</span>';
         } else {
-            el.innerHTML = '<span class="status-dot status-offline"></span><span>Firebase Offline — menggunakan localStorage</span>';
+            el.innerHTML = '<span class="status-dot status-offline"></span><span>Mode Offline — Menggunakan Penyimpanan Lokal</span>';
         }
     }
 
-    // ─── Toast ───
-    showToast(message) {
-        const toast = document.getElementById('toast');
-        if (toast) {
-            toast.textContent = message;
-            toast.classList.add('show');
-            setTimeout(() => toast.classList.remove('show'), 3000);
-        }
+    showToast(msg) {
+        window.showToast?.(msg);
     }
 }
 
-// ═══ Initialize ═══
-let adminPanel;
 window.addEventListener('DOMContentLoaded', () => {
-    adminPanel = new AdminPanel();
-    window.adminPanel = adminPanel;
+    window.adminPanel = new AdminPanel();
 });

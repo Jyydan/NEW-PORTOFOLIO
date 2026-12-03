@@ -1,21 +1,25 @@
 {
-  "name": "Jayyid Jiddan Portfolio",
-  "short_name": "JJ Portfolio",
-  "description": "Portfolio of Jayyid Jiddan - Web Developer & AI Enthusiast",
-  "start_url": "./index.html",
+  "name": "Jayyid Jiddan — Living Portfolio & Works",
+  "short_name": "Jayyid Jiddan",
+  "description": "Official Portfolio & Live Activity Hub of Jayyid Jiddan, S.Kom — Full-Stack Web Developer & AI Builder.",
+  "start_url": "./?source=pwa",
+  "scope": "./",
   "display": "standalone",
-  "background_color": "#080A12",
-  "theme_color": "#080A12",
+  "orientation": "portrait-primary",
+  "background_color": "#06080E",
+  "theme_color": "#06080E",
   "icons": [
     {
-      "src": "images/logo.png",
+      "src": "images/icon-192.png",
       "sizes": "192x192",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any maskable"
     },
     {
-      "src": "images/logo.png",
+      "src": "images/icon-512.png",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any maskable"
     }
   ]
 }

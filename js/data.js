@@ -1,437 +1,655 @@
-// ═══════════════════════════════════════════════
-// ═══ DATA MANAGEMENT LAYER ═══
-// ═══════════════════════════════════════════════
+// ═══════════════════════════════════════════════════════════════════
+// ═══ CLOUD DATA & UNLIMITED WEBP MEDIA ENGINE (v4) ═══
+// ═══ IndexedDB Instant Cache · Per-Photo Cloud Docs · Lazy Load ═══
+// ═══════════════════════════════════════════════════════════════════
 
 const PROJECTS_DATA = [
     {
         id: 'nawaitu',
-        title: 'NAWAITU',
+        title: 'Nawaitu.',
+        category: 'app',
+        period: '2025 — Aktif',
+        role: 'Creator & Full-Stack Developer',
         status: 'LIVE',
-        tags: ['Music', 'Python', 'HuggingFace'],
+        tags: ['Music', 'Streaming', 'Offline'],
         description: 'Platform streaming musik offline gratis selamanya. Dibangun di Hugging Face Spaces dengan Python, memungkinkan siapa pun menikmati musik tanpa biaya.',
         liveUrl: 'https://jaydan87-nawaitu.hf.space/',
         githubUrl: '',
-        stack: 'Python · Hugging Face',
+        stack: 'Python · JavaScript · PHP · CSS',
         image: '',
-        images: [],
+        galleryCount: 0,
         isOriginal: true,
         order: 1
     },
     {
         id: 'anthropic-stock',
         title: 'ANTHROPIC STOCK',
+        category: 'app',
+        period: '2025 — Aktif',
+        role: 'Founder & Full-Stack AI Builder',
         status: 'LIVE',
-        tags: ['Finance', 'AI', 'Education'],
+        tags: ['Finance', 'Stocks', 'Education'],
         description: 'Platform edukasi pasar saham Indonesia paling lengkap, dilengkapi outlook saham terkini dan analisa Bandarmology.',
         liveUrl: 'https://anthropicstock.up.railway.app/',
         githubUrl: '',
-        stack: 'Railway · AI',
+        stack: 'Full Stack Apps · AI Analytics',
         image: '',
-        images: [],
+        galleryCount: 0,
         isOriginal: true,
         order: 2
     },
     {
         id: 'yulan-collection',
         title: 'YULAN COLLECTION',
+        category: 'work',
+        period: '2025',
+        role: 'Full-Stack Web Developer',
         status: 'LIVE',
-        tags: ['E-Commerce', 'UMKM', 'Vercel'],
-        description: 'Platform e-commerce jilbab untuk UMKM di Deli Serdang. Membuktikan bahwa teknologi bukan hanya untuk korporasi besar.',
+        tags: ['E-Commerce', 'UMKM', 'Hijab Muslim'],
+        description: 'Platform E-Commerce jilbab untuk UMKM di Deli Serdang. Membuktikan bahwa teknologi bukan hanya untuk korporasi besar.',
         liveUrl: 'https://jilbabyulancollection.vercel.app/',
         githubUrl: '',
-        stack: 'Vercel · E-Commerce',
+        stack: 'PHP · MySQL · JavaScript · CSS',
         image: '',
-        images: [],
+        galleryCount: 0,
         isOriginal: true,
         order: 3
     },
     {
         id: 'deli-go',
         title: 'DELI-GO',
+        category: 'work',
+        period: '2024 — 2025',
+        role: 'System Architect & Developer',
         status: 'LIVE',
-        tags: ['Government', 'PHP', 'MySQL'],
+        tags: ['Pemerintah', 'SPPD', 'Digitalisasi'],
         description: 'Sistem digitalisasi SPPD untuk Dinas Pendidikan Kabupaten Deli Serdang. Mengurangi birokrasi kertas dan meningkatkan efisiensi.',
-        liveUrl: 'http://deligo.kesug.com',
+        liveUrl: 'https://deligo.kesug.com/login.php',
         githubUrl: '',
         stack: 'PHP · MySQL · CSS',
         image: '',
-        images: [],
+        galleryCount: 0,
         isOriginal: true,
         order: 4
     },
     {
         id: 'cek-siplah',
         title: 'CEK SIPLAH',
+        category: 'work',
+        period: '2024 — 2025',
+        role: 'Full-Stack Developer',
         status: 'LIVE',
         tags: ['Education', 'Monitoring', 'Transparency'],
         description: 'Aplikasi monitoring pengadaan SIPLAH pada SMPN untuk memastikan transparansi dan akuntabilitas proses pengadaan.',
         liveUrl: 'http://ceksiplah.kesug.com',
         githubUrl: '',
-        stack: 'PHP · MySQL',
+        stack: 'PHP · MySQL · Python · CSS',
         image: '',
-        images: [],
+        galleryCount: 0,
         isOriginal: true,
         order: 5
     }
 ];
 
-// ═══ Image Helpers ═══
-function resizeImage(base64, maxWidth) {
+const STATIC_CV_FALLBACK = 'Curiculum Vitae/CV ATS JAYYID JIDDAN BAHASA INDONESIA.pdf';
+
+// ─── Image Processing (Auto-WebP High Clarity Compression) ───
+function fileToBase64(file) {
+    return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+    });
+}
+
+function compressImage(base64, maxWidth = 1400, quality = 0.82) {
     return new Promise((resolve) => {
         const img = new Image();
         img.onload = () => {
-            let w = img.width, h = img.height;
-            if (w > maxWidth) { h = Math.round((h * maxWidth) / w); w = maxWidth; }
-            const c = document.createElement('canvas');
-            c.width = w; c.height = h;
-            c.getContext('2d').drawImage(img, 0, 0, w, h);
-            resolve(c.toDataURL('image/jpeg', 0.85));
+            let w = img.width;
+            let h = img.height;
+            if (w > maxWidth) {
+                h = Math.round((h * maxWidth) / w);
+                w = maxWidth;
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.imageSmoothingEnabled = true;
+            ctx.imageSmoothingQuality = 'high';
+            ctx.drawImage(img, 0, 0, w, h);
+
+            // Prefer WebP (~65% smaller than JPEG with sharper UI edges)
+            let out = canvas.toDataURL('image/webp', quality);
+            if (!out.startsWith('data:image/webp')) {
+                out = canvas.toDataURL('image/jpeg', quality);
+            }
+            resolve(out);
         };
         img.onerror = () => resolve(base64);
         img.src = base64;
     });
 }
 
-function fileToBase64(file) {
-    return new Promise((resolve, reject) => {
-        const r = new FileReader();
-        r.onload = () => resolve(r.result);
-        r.onerror = reject;
-        r.readAsDataURL(file);
-    });
+// Legacy alias kept for compatibility
+function resizeImage(base64, maxWidth) {
+    return compressImage(base64, maxWidth, 0.82);
 }
 
-// ═══ Data Manager ═══
+// ─── IndexedDB High-Capacity Cache (Avoids 5MB localStorage Crash) ───
+const IDBCache = {
+    _dbPromise: null,
+    _open() {
+        if (this._dbPromise) return this._dbPromise;
+        this._dbPromise = new Promise((resolve) => {
+            if (!window.indexedDB) return resolve(null);
+            const req = indexedDB.open('jj_portfolio_v4_idb', 1);
+            req.onupgradeneeded = (e) => {
+                const idb = e.target.result;
+                if (!idb.objectStoreNames.contains('kv')) {
+                    idb.createObjectStore('kv');
+                }
+            };
+            req.onsuccess = (e) => resolve(e.target.result);
+            req.onerror = () => resolve(null);
+        });
+        return this._dbPromise;
+    },
+    async get(key) {
+        try {
+            const idb = await this._open();
+            if (!idb) return null;
+            return await new Promise((resolve) => {
+                const tx = idb.transaction('kv', 'readonly');
+                const req = tx.objectStore('kv').get(key);
+                req.onsuccess = () => resolve(req.result ?? null);
+                req.onerror = () => resolve(null);
+            });
+        } catch {
+            return null;
+        }
+    },
+    async set(key, val) {
+        try {
+            const idb = await this._open();
+            if (!idb) return;
+            await new Promise((resolve) => {
+                const tx = idb.transaction('kv', 'readwrite');
+                tx.objectStore('kv').put(val, key);
+                tx.oncomplete = () => resolve();
+                tx.onerror = () => resolve();
+            });
+        } catch {
+            // Never fail app flow on cache write
+        }
+    }
+};
+
+// ═══════════════════════════════════════════════════════════════════
+// ═══ DATA MANAGER ═══
+// ═══════════════════════════════════════════════════════════════════
 const DataManager = {
     _projectsCache: [],
+    _galleryCache: {},   // projectId -> string[]
     _settingsCache: {},
     _initialized: false,
 
-    // ─── Initialize: Load from Firebase or localStorage ───
-    init: async function() {
+    // Fast bootstrap from IndexedDB first, then live sync with Firestore
+    async init(onCloudSync) {
         if (this._initialized) return;
 
-        // Load settings from Firestore
-        try {
-            if (firebaseReady) {
-                const doc = await db.collection('settings').doc('profile').get();
-                if (doc.exists) this._settingsCache = doc.data();
-            }
-        } catch (e) { console.warn('Settings load from Firebase failed:', e); }
+        // 1. Try instant local IndexedDB cache first (0ms perceived load on repeat visits)
+        const cachedProjects = await IDBCache.get('projects_list');
+        const cachedSettings = await IDBCache.get('settings_profile');
 
-        // Fallback settings from localStorage
-        if (!this._settingsCache.profileImage) {
-            this._settingsCache.profileImage = localStorage.getItem('portfolio_profile_image') || '';
-        }
-        if (!this._settingsCache.cv) {
-            try {
-                this._settingsCache.cv = JSON.parse(localStorage.getItem('portfolio_cv_info')) || null;
-            } catch (e) { this._settingsCache.cv = null; }
+        if (cachedSettings) this._settingsCache = cachedSettings;
+        if (Array.isArray(cachedProjects) && cachedProjects.length > 0) {
+            this._projectsCache = this._mergeAllProjects(cachedProjects);
+            this._initialized = true;
+            // Sync fresh data from Firestore in the background
+            this._syncFromCloud().then((updated) => {
+                if (updated && typeof onCloudSync === 'function') onCloudSync();
+            });
+            return;
         }
 
-        // Load CV data from Firestore chunks (if metadata exists but no base64 data)
-        if (this._settingsCache.cv && !this._settingsCache.cv.data && firebaseReady) {
-            try {
-                const chunksSnap = await db.collection('cv_chunks').orderBy('index').get();
-                if (!chunksSnap.empty) {
-                    let fullData = '';
-                    chunksSnap.docs.forEach(doc => { fullData += doc.data().data; });
-                    this._settingsCache.cv.data = fullData;
-                }
-            } catch (e) { console.warn('CV chunks load failed:', e); }
-        }
-
-        // Load projects from Firestore
-        let fbProjects = [];
-        try {
-            if (firebaseReady) {
-                const snap = await db.collection('projects').get();
-                if (!snap.empty) {
-                    fbProjects = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-                    // Sort by order manually
-                    fbProjects.sort((a, b) => (a.order || 99) - (b.order || 99));
-                    
-                    // Load doc images from separate collection
-                    for (const proj of fbProjects) {
-                        try {
-                            const imgDoc = await db.collection('project_images').doc(proj.id).get();
-                            if (imgDoc.exists) proj.images = imgDoc.data().images || [];
-                        } catch (e) { /* no images doc */ }
-                    }
-                }
-            }
-        } catch (e) { console.warn('Projects load from Firebase failed:', e); }
-
-        // Merge originals with localStorage AND Firebase
-        this._projectsCache = this._mergeAllProjects(fbProjects);
+        // 2. First-time visit: fetch lightweight metadata from Firestore (NO gallery blobs, NO CV chunks!)
+        await this._syncFromCloud();
         this._initialized = true;
     },
 
-    _mergeAllProjects: function(fbProjects = []) {
-        const stored = JSON.parse(localStorage.getItem('portfolio_custom_projects')) || [];
-        let all = [...PROJECTS_DATA];
-        
-        // Merge from LocalStorage
-        stored.forEach(sp => {
+    async _syncFromCloud() {
+        if (!firebaseReady || !db) {
+            if (!this._projectsCache.length) {
+                this._projectsCache = this._mergeAllProjects([]);
+            }
+            return false;
+        }
+
+        try {
+            const [profileDoc, projectsSnap] = await Promise.all([
+                db.collection('settings').doc('profile').get().catch(() => null),
+                db.collection('projects').get().catch(() => null)
+            ]);
+
+            if (profileDoc && profileDoc.exists) {
+                this._settingsCache = { ...this._settingsCache, ...profileDoc.data() };
+                await IDBCache.set('settings_profile', this._settingsCache);
+            }
+
+            if (projectsSnap && !projectsSnap.empty) {
+                const fbProjects = projectsSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+                this._projectsCache = this._mergeAllProjects(fbProjects);
+                await IDBCache.set('projects_list', fbProjects);
+                return true;
+            } else if (!this._projectsCache.length) {
+                this._projectsCache = this._mergeAllProjects([]);
+            }
+        } catch (e) {
+            console.warn('Cloud sync warning:', e);
+            if (!this._projectsCache.length) {
+                this._projectsCache = this._mergeAllProjects([]);
+            }
+        }
+        return false;
+    },
+
+    _mergeAllProjects(fbProjects = []) {
+        let legacyStored = [];
+        try {
+            legacyStored = JSON.parse(localStorage.getItem('portfolio_custom_projects') || '[]');
+        } catch (e) { legacyStored = []; }
+
+        let all = PROJECTS_DATA.map(p => ({ ...p }));
+
+        // Merge legacy localStorage if any
+        legacyStored.forEach(sp => {
             const idx = all.findIndex(p => p.id === sp.id);
             if (idx !== -1) {
-                if (sp.deleted) all[idx].deleted = true;
-                else all[idx] = { ...all[idx], ...sp, isOriginal: true };
-            } else if (!sp.deleted) {
+                all[idx] = { ...all[idx], ...sp, isOriginal: true };
+            } else {
                 all.push({ ...sp, isOriginal: false });
             }
         });
-        
-        // Merge from Firebase (Firebase is the ultimate source of truth)
+
+        // Merge Cloud Firestore (Source of Truth)
         fbProjects.forEach(fp => {
             const idx = all.findIndex(p => p.id === fp.id);
             if (idx !== -1) {
-                if (fp.deleted) all[idx].deleted = true;
-                else all[idx] = { ...all[idx], ...fp, isOriginal: all[idx].isOriginal };
-            } else if (!fp.deleted) {
-                all.push({ ...fp, isOriginal: false });
+                all[idx] = {
+                    ...all[idx],
+                    ...fp,
+                    // Preserve fallback category/period/role if cloud doc predates v4
+                    category: fp.category || all[idx].category || 'app',
+                    period: fp.period || all[idx].period || '2025',
+                    role: fp.role || all[idx].role || 'Full-Stack Developer',
+                    isOriginal: all[idx].isOriginal
+                };
+            } else {
+                all.push({
+                    category: 'app',
+                    period: '2026',
+                    role: 'Creator & Builder',
+                    ...fp,
+                    isOriginal: false
+                });
             }
         });
-        
-        // Filter out deleted
-        all = all.filter(p => !p.deleted);
-        
-        // Sort by order
-        all.sort((a, b) => (a.order || 99) - (b.order || 99));
-        
-        return all;
+
+        return all
+            .filter(p => !p.deleted)
+            .sort((a, b) => (a.order ?? 999) - (b.order ?? 999));
     },
 
-    _mergeLocalProjects: function() {
-        const stored = JSON.parse(localStorage.getItem('portfolio_custom_projects')) || [];
-        let all = [...PROJECTS_DATA];
-        stored.forEach(sp => {
-            const idx = all.findIndex(p => p.id === sp.id);
-            if (idx !== -1) {
-                if (sp.deleted) all[idx].deleted = true;
-                else all[idx] = { ...all[idx], ...sp, isOriginal: true };
-            } else if (!sp.deleted) {
-                all.push({ ...sp, isOriginal: false });
+    getProjects() {
+        if (!this._initialized && !this._projectsCache.length) {
+            return this._mergeAllProjects([]);
+        }
+        return this._projectsCache
+            .filter(p => !p.deleted)
+            .sort((a, b) => (a.order ?? 999) - (b.order ?? 999));
+    },
+
+    // ─── Lazy-Load Gallery Images Only When Needed (Unlimited Per-Photo Docs + Legacy Support) ───
+    async getProjectGallery(projectId, forceRefresh = false) {
+        if (!forceRefresh && Array.isArray(this._galleryCache[projectId])) {
+            return this._galleryCache[projectId];
+        }
+
+        if (!forceRefresh) {
+            const idbImgs = await IDBCache.get(`gallery_${projectId}`);
+            if (Array.isArray(idbImgs)) {
+                this._galleryCache[projectId] = idbImgs;
+                return idbImgs;
             }
-        });
-        return all.filter(p => !p.deleted).sort((a, b) => (a.order || 0) - (b.order || 0));
-    },
+        }
 
-    // ─── Projects CRUD ───
-    getProjects: function() {
-        if (!this._initialized) return this._mergeLocalProjects();
-        return this._projectsCache.filter(p => !p.deleted).sort((a, b) => (a.order || 0) - (b.order || 0));
-    },
+        if (!firebaseReady || !db) return [];
 
-    saveProject: async function(data) {
-        // Ensure images array
-        if (!data.images) data.images = [];
+        let images = [];
+        const proj = this._projectsCache.find(p => p.id === projectId);
 
-        // Update cache
-        const idx = this._projectsCache.findIndex(p => p.id === data.id);
-        if (idx !== -1) this._projectsCache[idx] = { ...this._projectsCache[idx], ...data };
-        else this._projectsCache.push(data);
+        try {
+            // 1. Check v4 per-photo collection (`project_media`) — supports unlimited photos without 1MB doc cap!
+            const mediaSnap = await db.collection('project_media')
+                .where('projectId', '==', projectId)
+                .get();
 
-        // Save to localStorage (full data with images)
-        const stored = JSON.parse(localStorage.getItem('portfolio_custom_projects')) || [];
-        const si = stored.findIndex(p => p.id === data.id);
-        if (si !== -1) stored[si] = data; else stored.push(data);
-        localStorage.setItem('portfolio_custom_projects', JSON.stringify(stored));
-
-        // Save to Firestore (split: project data + images separately)
-        if (firebaseReady) {
-            try {
-                // Store project data WITHOUT doc images (keeps under 1MB limit)
-                const projectData = { ...data };
-                const docImages = projectData.images || [];
-                delete projectData.images;
-                await db.collection('projects').doc(data.id).set(projectData, { merge: true });
-
-                // Store doc images in separate collection
-                if (docImages.length > 0) {
-                    await db.collection('project_images').doc(data.id).set({
-                        images: docImages,
-                        projectId: data.id
-                    });
-                } else {
-                    // Delete images doc if no images
-                    try { await db.collection('project_images').doc(data.id).delete(); } catch(e) {}
+            if (!mediaSnap.empty) {
+                const docs = mediaSnap.docs
+                    .map(d => d.data())
+                    .sort((a, b) => (a.index ?? 0) - (b.index ?? 0));
+                images = docs.map(d => d.data).filter(Boolean);
+            } else if (!proj || proj.mediaVersion !== 4) {
+                // 2. Seamless backward-compatibility with legacy `project_images/{projectId}`
+                const legacyDoc = await db.collection('project_images').doc(projectId).get();
+                if (legacyDoc.exists) {
+                    images = (legacyDoc.data().images || []).filter(Boolean);
                 }
-            } catch (e) { 
-                console.warn('Firestore save failed:', e); 
-                alert("Peringatan: Gagal menyimpan ke server Firebase secara permanen (" + e.message + "). Data hanya tersimpan di memori browser Anda.");
+            }
+
+            this._galleryCache[projectId] = images;
+            await IDBCache.set(`gallery_${projectId}`, images);
+        } catch (e) {
+            console.warn('Gallery load warning:', e);
+        }
+
+        return images;
+    },
+
+    // ─── Save Project + Per-Photo Cloud Media ───
+    async saveProject(data, docImages = null) {
+        const hasExplicitGallery = Array.isArray(docImages);
+        const projectRecord = { ...data };
+        delete projectRecord.images;
+
+        if (hasExplicitGallery) {
+            projectRecord.galleryCount = docImages.length;
+            projectRecord.mediaVersion = 4;
+        }
+        projectRecord.updatedAt = new Date().toISOString();
+
+        // Update in-memory cache immediately
+        const idx = this._projectsCache.findIndex(p => p.id === projectRecord.id);
+        if (idx !== -1) {
+            this._projectsCache[idx] = { ...this._projectsCache[idx], ...projectRecord };
+        } else {
+            this._projectsCache.push(projectRecord);
+        }
+
+        if (hasExplicitGallery) {
+            this._galleryCache[projectRecord.id] = [...docImages];
+            await IDBCache.set(`gallery_${projectRecord.id}`, [...docImages]);
+        }
+
+        // Persist lightweight list to IndexedDB (clean out old bloated localStorage!)
+        try { localStorage.removeItem('portfolio_custom_projects'); } catch (e) {}
+        await IDBCache.set('projects_list', this._projectsCache);
+
+        if (firebaseReady && db) {
+            // 1. Save metadata + compressed WebP cover image
+            await db.collection('projects').doc(projectRecord.id).set(projectRecord, { merge: true });
+
+            // 2. If gallery was edited/provided, save each photo as its own document (<150KB each, zero 1MB limit!)
+            if (hasExplicitGallery) {
+                const existingSnap = await db.collection('project_media')
+                    .where('projectId', '==', projectRecord.id)
+                    .get();
+
+                const batchOps = [];
+                // Delete stale extra photos
+                existingSnap.docs.forEach(docSnap => {
+                    const d = docSnap.data();
+                    if ((d.index ?? 999) >= docImages.length) {
+                        batchOps.push(docSnap.ref.delete());
+                    }
+                });
+
+                // Write each photo in its own document
+                for (let i = 0; i < docImages.length; i++) {
+                    const docId = `${projectRecord.id}__img_${String(i).padStart(2, '0')}`;
+                    batchOps.push(
+                        db.collection('project_media').doc(docId).set({
+                            projectId: projectRecord.id,
+                            index: i,
+                            data: docImages[i],
+                            updatedAt: projectRecord.updatedAt
+                        })
+                    );
+                }
+
+                await Promise.all(batchOps);
+
+                // Clean up legacy single-doc `project_images` once migrated to v4 per-photo storage
+                try {
+                    await db.collection('project_images').doc(projectRecord.id).delete();
+                } catch (e) {}
             }
         }
     },
 
-    deleteProject: async function(id) {
+    async reorderProject(id, direction) {
+        const list = this.getProjects();
+        const idx = list.findIndex(p => p.id === id);
+        if (idx === -1) return;
+        const swapIdx = direction === 'up' ? idx - 1 : idx + 1;
+        if (swapIdx < 0 || swapIdx >= list.length) return;
+
+        // Normalize sequential order numbers
+        list.forEach((item, i) => { item.order = i + 1; });
+        const temp = list[idx].order;
+        list[idx].order = list[swapIdx].order;
+        list[swapIdx].order = temp;
+
+        await IDBCache.set('projects_list', this._projectsCache);
+        if (firebaseReady && db) {
+            await Promise.all([
+                db.collection('projects').doc(list[idx].id).set({ order: list[idx].order }, { merge: true }),
+                db.collection('projects').doc(list[swapIdx].id).set({ order: list[swapIdx].order }, { merge: true })
+            ]);
+        }
+    },
+
+    async deleteProject(id) {
         const isOrig = PROJECTS_DATA.some(p => p.id === id);
-        let stored = JSON.parse(localStorage.getItem('portfolio_custom_projects')) || [];
+        const ci = this._projectsCache.findIndex(p => p.id === id);
 
         if (isOrig) {
-            const si = stored.findIndex(p => p.id === id);
-            if (si !== -1) stored[si].deleted = true;
-            else stored.push({ id, deleted: true });
-            const ci = this._projectsCache.findIndex(p => p.id === id);
             if (ci !== -1) this._projectsCache[ci].deleted = true;
+            else this._projectsCache.push({ id, deleted: true });
         } else {
-            stored = stored.filter(p => p.id !== id);
             this._projectsCache = this._projectsCache.filter(p => p.id !== id);
         }
 
-        localStorage.setItem('portfolio_custom_projects', JSON.stringify(stored));
+        delete this._galleryCache[id];
+        await IDBCache.set('projects_list', this._projectsCache);
+        await IDBCache.set(`gallery_${id}`, null);
 
-        if (firebaseReady) {
-            try { await db.collection('projects').doc(id).delete(); }
-            catch (e) { console.warn('Firebase delete failed:', e); }
+        if (firebaseReady && db) {
+            try {
+                if (isOrig) {
+                    // Mark deleted:true so built-in PROJECTS_DATA item does NOT resurrect!
+                    await db.collection('projects').doc(id).set({ id, deleted: true }, { merge: true });
+                } else {
+                    await db.collection('projects').doc(id).delete();
+                }
+                // Clean up associated media docs
+                const mediaSnap = await db.collection('project_media').where('projectId', '==', id).get();
+                await Promise.all(mediaSnap.docs.map(d => d.ref.delete()));
+                await db.collection('project_images').doc(id).delete().catch(() => {});
+            } catch (e) {
+                console.warn('Cloud delete warning:', e);
+            }
         }
     },
 
-    // ─── Profile Image ───
-    getProfileImage: function() {
+    // ─── Profile Photo ───
+    getProfileImage() {
         return this._settingsCache.profileImage || '';
     },
 
-    saveProfileImage: async function(imageData) {
+    async saveProfileImage(imageData) {
         this._settingsCache.profileImage = imageData;
-        localStorage.setItem('portfolio_profile_image', imageData);
-
-        if (firebaseReady) {
-            try {
-                await db.collection('settings').doc('profile').set(
-                    { profileImage: imageData }, { merge: true }
-                );
-            } catch (e) { console.warn('Firebase profile save failed:', e); }
+        await IDBCache.set('settings_profile', this._settingsCache);
+        if (firebaseReady && db) {
+            await db.collection('settings').doc('profile').set({ profileImage: imageData }, { merge: true });
         }
     },
 
-    deleteProfileImage: async function() {
+    async deleteProfileImage() {
         this._settingsCache.profileImage = '';
-        localStorage.removeItem('portfolio_profile_image');
-
-        if (firebaseReady) {
-            try {
-                await db.collection('settings').doc('profile').set(
-                    { profileImage: '' }, { merge: true }
-                );
-            } catch (e) { console.warn('Firebase profile delete failed:', e); }
+        await IDBCache.set('settings_profile', this._settingsCache);
+        if (firebaseReady && db) {
+            await db.collection('settings').doc('profile').set({ profileImage: '' }, { merge: true });
         }
     },
 
-    // ─── CV Management (stored in Firestore chunks, NO Storage needed) ───
-    getCV: function() {
-        return this._settingsCache.cv || null;
+    // ─── Dual-Language CV Management (Lazy-Loaded Chunks) ───
+    getCVMeta(lang = 'id') {
+        if (lang === 'en' && this._settingsCache.cv_en) return { ...this._settingsCache.cv_en, slot: 'en' };
+        if (lang === 'id' && this._settingsCache.cv_id) return { ...this._settingsCache.cv_id, slot: 'id' };
+        // Fallback across slots or legacy `cv` field
+        if (this._settingsCache.cv_id) return { ...this._settingsCache.cv_id, slot: 'id' };
+        if (this._settingsCache.cv) return { ...this._settingsCache.cv, slot: 'legacy' };
+        if (this._settingsCache.cv_en) return { ...this._settingsCache.cv_en, slot: 'en' };
+        return null;
     },
 
-    saveCV: async function(file) {
-        if (file.size > 3 * 1024 * 1024) {
-            throw new Error('CV terlalu besar. Maksimal 3MB.');
+    getSpecificCVMeta(slot) {
+        if (slot === 'id') return this._settingsCache.cv_id || this._settingsCache.cv || null;
+        if (slot === 'en') return this._settingsCache.cv_en || null;
+        return null;
+    },
+
+    async downloadCVData(lang = 'id') {
+        const meta = this.getCVMeta(lang);
+        if (!meta) {
+            // Static file fallback bundled in repository
+            return { url: STATIC_CV_FALLBACK, filename: 'CV_Jayyid_Jiddan.pdf' };
         }
 
-        const base64 = await fileToBase64(file);
-        const cvInfo = {
-            filename: file.name,
-            size: file.size,
-            uploadDate: new Date().toISOString(),
-            data: base64
-        };
+        const cacheKey = `cv_blob_${meta.slot}_${meta.uploadDate || 'v1'}`;
+        const cachedData = await IDBCache.get(cacheKey);
+        if (cachedData) return { data: cachedData, filename: meta.filename || 'CV_Jayyid_Jiddan.pdf' };
 
-        // Store in Firestore as chunks (1MB doc limit)
-        if (firebaseReady) {
-            try {
-                // Save metadata to settings
-                const meta = { filename: cvInfo.filename, size: cvInfo.size, uploadDate: cvInfo.uploadDate };
-                await db.collection('settings').doc('profile').set({ cv: meta }, { merge: true });
+        if (meta.data) return { data: meta.data, filename: meta.filename || 'CV_Jayyid_Jiddan.pdf' };
 
-                // Delete old chunks
-                const oldChunks = await db.collection('cv_chunks').get();
-                const deleteOps = oldChunks.docs.map(doc => doc.ref.delete());
-                await Promise.all(deleteOps);
-
-                // Write new chunks (~800KB each to stay under 1MB limit)
-                const chunkSize = 800000;
-                const totalChunks = Math.ceil(base64.length / chunkSize);
-                for (let i = 0; i < totalChunks; i++) {
-                    await db.collection('cv_chunks').doc('chunk_' + i).set({
-                        data: base64.slice(i * chunkSize, (i + 1) * chunkSize),
-                        index: i,
-                        total: totalChunks
-                    });
-                }
-                console.log('📄 CV saved to Firestore (' + totalChunks + ' chunks)');
-            } catch (e) {
-                console.warn('Firestore CV save failed, using localStorage:', e);
+        if (firebaseReady && db) {
+            const colName = meta.slot === 'en' ? 'cv_chunks_en' : (this._settingsCache.cv_id ? 'cv_chunks_id' : 'cv_chunks');
+            let snap = await db.collection(colName).orderBy('index').get();
+            if (snap.empty && colName !== 'cv_chunks') {
+                snap = await db.collection('cv_chunks').orderBy('index').get();
+            }
+            if (!snap.empty) {
+                let fullBase64 = '';
+                snap.docs.forEach(d => { fullBase64 += d.data().data; });
+                await IDBCache.set(cacheKey, fullBase64);
+                return { data: fullBase64, filename: meta.filename || 'CV_Jayyid_Jiddan.pdf' };
             }
         }
 
-        this._settingsCache.cv = cvInfo;
-        localStorage.setItem('portfolio_cv_info', JSON.stringify(cvInfo));
-        return cvInfo;
+        return { url: STATIC_CV_FALLBACK, filename: 'CV_Jayyid_Jiddan.pdf' };
     },
 
-    deleteCV: async function() {
-        this._settingsCache.cv = null;
-        localStorage.removeItem('portfolio_cv_info');
+    async saveCV(file, slot = 'id') {
+        if (file.size > 4 * 1024 * 1024) {
+            throw new Error('Ukuran PDF maksimal 4MB.');
+        }
+        const base64 = await fileToBase64(file);
+        const meta = {
+            filename: file.name,
+            size: file.size,
+            uploadDate: new Date().toISOString()
+        };
+        const fieldName = slot === 'en' ? 'cv_en' : 'cv_id';
+        const colName = slot === 'en' ? 'cv_chunks_en' : 'cv_chunks_id';
 
-        if (firebaseReady) {
-            try {
-                // Remove metadata
-                await db.collection('settings').doc('profile').set({ cv: null }, { merge: true });
-                // Remove all chunks
-                const chunks = await db.collection('cv_chunks').get();
-                const deleteOps = chunks.docs.map(doc => doc.ref.delete());
-                await Promise.all(deleteOps);
-            } catch (e) { console.warn('Firestore CV delete failed:', e); }
+        if (firebaseReady && db) {
+            const updatePayload = { [fieldName]: meta };
+            if (slot === 'id') updatePayload.cv = meta; // keep legacy pointer updated
+            await db.collection('settings').doc('profile').set(updatePayload, { merge: true });
+
+            const oldChunks = await db.collection(colName).get();
+            await Promise.all(oldChunks.docs.map(d => d.ref.delete()));
+
+            const chunkSize = 750000;
+            const total = Math.ceil(base64.length / chunkSize);
+            for (let i = 0; i < total; i++) {
+                await db.collection(colName).doc(`chunk_${i}`).set({
+                    data: base64.slice(i * chunkSize, (i + 1) * chunkSize),
+                    index: i,
+                    total
+                });
+            }
+        }
+
+        this._settingsCache[fieldName] = meta;
+        if (slot === 'id') this._settingsCache.cv = meta;
+        await IDBCache.set('settings_profile', this._settingsCache);
+        await IDBCache.set(`cv_blob_${slot}_${meta.uploadDate}`, base64);
+        return meta;
+    },
+
+    async deleteCV(slot = 'id') {
+        const fieldName = slot === 'en' ? 'cv_en' : 'cv_id';
+        const colName = slot === 'en' ? 'cv_chunks_en' : 'cv_chunks_id';
+
+        this._settingsCache[fieldName] = null;
+        if (slot === 'id') this._settingsCache.cv = null;
+        await IDBCache.set('settings_profile', this._settingsCache);
+
+        if (firebaseReady && db) {
+            const updatePayload = { [fieldName]: null };
+            if (slot === 'id') updatePayload.cv = null;
+            await db.collection('settings').doc('profile').set(updatePayload, { merge: true });
+
+            const chunks = await db.collection(colName).get();
+            await Promise.all(chunks.docs.map(d => d.ref.delete()));
+            if (slot === 'id') {
+                const legChunks = await db.collection('cv_chunks').get();
+                await Promise.all(legChunks.docs.map(d => d.ref.delete()));
+            }
         }
     },
 
-    // ─── Export / Import ───
-    exportData: function() {
-        const data = {
-            projects: JSON.parse(localStorage.getItem('portfolio_custom_projects')) || [],
-            profileImage: localStorage.getItem('portfolio_profile_image') || '',
-            cv: this.getCV(),
-            exportDate: new Date().toISOString()
+    // ─── Full Backup Export / Import ───
+    async exportData() {
+        const projects = this.getProjects();
+        const enriched = [];
+        for (const p of projects) {
+            const imgs = await this.getProjectGallery(p.id);
+            enriched.push({ ...p, images: imgs });
+        }
+        const payload = {
+            version: 4,
+            exportDate: new Date().toISOString(),
+            projects: enriched,
+            profileImage: this.getProfileImage()
         };
-        const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = 'portfolio_backup_' + Date.now() + '.json';
+        a.download = `jayyid_portfolio_backup_${new Date().toISOString().slice(0, 10)}.json`;
         a.click();
         URL.revokeObjectURL(url);
     },
 
-    importData: async function(jsonString) {
-        try {
-            const data = JSON.parse(jsonString);
-            if (data.projects) {
-                localStorage.setItem('portfolio_custom_projects', JSON.stringify(data.projects));
+    async importData(jsonString) {
+        const parsed = JSON.parse(jsonString);
+        if (Array.isArray(parsed.projects)) {
+            for (const p of parsed.projects) {
+                const imgs = Array.isArray(p.images) ? p.images : null;
+                await this.saveProject(p, imgs);
             }
-            if (data.profileImage) {
-                localStorage.setItem('portfolio_profile_image', data.profileImage);
-                this._settingsCache.profileImage = data.profileImage;
-            }
-            if (data.cv) {
-                localStorage.setItem('portfolio_cv_info', JSON.stringify(data.cv));
-                this._settingsCache.cv = data.cv;
-            }
-            // Reload projects cache
-            this._projectsCache = this._mergeLocalProjects();
-
-            // Sync to Firebase
-            if (firebaseReady) {
-                try {
-                    for (const p of this.getProjects()) {
-                        await db.collection('projects').doc(p.id).set(p, { merge: true });
-                    }
-                    await db.collection('settings').doc('profile').set(this._settingsCache, { merge: true });
-                } catch (e) { console.warn('Firebase sync failed:', e); }
-            }
-            return true;
-        } catch (e) {
-            console.error('Import error:', e);
-            return false;
         }
+        if (parsed.profileImage) {
+            await this.saveProfileImage(parsed.profileImage);
+        }
+        return true;
     }
 };
+
+window.DataManager = DataManager;

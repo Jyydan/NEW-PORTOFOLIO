@@ -2,580 +2,851 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Jayyid Jiddan — Portfolio</title>
-    <meta name="description" content="Portfolio of Jayyid Jiddan — Fresh Graduate Web Developer, AI Enthusiast, Full-Stack Builder from Sumatera Utara.">
-    <meta name="keywords" content="Jayyid Jiddan, Web Developer, AI, Portfolio, Full Stack, Indonesia">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Jayyid Jiddan — Portofolio &amp; Rekam Karya</title>
+    <meta name="description" content="Official Living Portfolio of Jayyid Jiddan, S.Kom — Full-Stack Web Developer & AI Builder from North Sumatra, Indonesia.">
+    <meta name="keywords" content="Jayyid Jiddan, Full-Stack Developer, Web Developer, AI Builder, Portfolio, Sumatera Utara, Indonesia">
     <meta name="author" content="Jayyid Jiddan">
-    <meta name="theme-color" content="#080A12">
+    <meta name="theme-color" content="#06080E">
 
-    <meta property="og:title" content="Jayyid Jiddan - Portfolio">
-    <meta property="og:description" content="Portfolio of Jayyid Jiddan - Fresh Graduate Web Developer, AI Enthusiast, Full-Stack Builder dari Sumatera Utara.">
-    <meta property="og:image" content="images/logo.png">
+    <meta property="og:title" content="Jayyid Jiddan — Living Portfolio & Selected Works">
+    <meta property="og:description" content="Full-Stack Web Developer & AI Builder — Explore live applications, client systems, and ongoing engineering activities.">
+    <meta property="og:image" content="images/icon-512.png">
     <meta property="og:type" content="website">
     <meta name="twitter:card" content="summary_large_image">
 
+    <!-- 3-Tier Editorial Typography -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Stack+Sans+Notch:wght@200..700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Stack+Sans+Notch:wght@500;600;700&display=swap" rel="stylesheet">
 
     <link rel="stylesheet" href="css/style.css">
     <link rel="manifest" href="manifest.json">
-    <link rel="apple-touch-icon" href="images/logo.png">
-    <link rel="icon" type="image/png" href="images/logo.png">
+    <link rel="apple-touch-icon" href="images/icon-192.png">
+    <link rel="icon" type="image/png" href="images/icon-192.png">
 </head>
 <body>
 
-    <!-- ═══ SCROLL PROGRESS BAR ═══ -->
+    <!-- ═══ TOP SCROLL PROGRESS & TRANSITION SHUTTER ═══ -->
     <div class="scroll-progress" id="scroll-progress"></div>
+    <div class="noise-grain" aria-hidden="true"></div>
+    <canvas id="ambient-canvas" aria-hidden="true"></canvas>
 
-    <!-- ═══ ENERGY CANVAS ═══ -->
-    <canvas id="energy-canvas"></canvas>
+    <!-- ═══ PRECISION RETICLE CURSOR (DESKTOP) ═══ -->
+    <div class="cursor-dot" id="cursor-dot" aria-hidden="true"></div>
+    <div class="cursor-ring" id="cursor-ring" aria-hidden="true"></div>
 
-    <!-- ═══ CUSTOM CURSOR ═══ -->
-    <div class="cursor-dot" id="cursor-dot"></div>
-    <div class="cursor-ring" id="cursor-ring"></div>
-
-    <!-- ═══ NAVIGATION ═══ -->
-    <nav class="navbar" id="navbar">
-        <a href="#hero" class="nav-logo" id="nav-logo">
-            <img src="images/logo.png" alt="Jayyid Jiddan" class="nav-logo-img">
-        </a>
-        <div class="nav-links">
-            <a href="#about">About</a>
-            <a href="#skills">Skills</a>
-            <a href="#projects">Projects</a>
-            <a href="#experience">Experience</a>
-            <a href="#education">Education</a>
-            <a href="#contact">Contact</a>
+    <!-- ═══ TOP ARCHITECTURAL NAVBAR ═══ -->
+    <header class="navbar" id="navbar">
+        <div class="nav-left">
+            <a href="#hero" class="nav-logo" id="nav-logo" aria-label="Jayyid Jiddan Home">
+                <img src="images/logo-nav.png" alt="Jayyid Jiddan" class="nav-logo-img" width="56" height="53">
+            </a>
+            <div class="nav-status-pill">
+                <span class="pulse-dot"></span>
+                <span data-i18n="nav.status">Siap Full-Time &amp; Proyek</span>
+            </div>
         </div>
-        <div class="hamburger" id="hamburger">
-            <span></span><span></span><span></span>
+
+        <nav class="nav-links" aria-label="Primary Navigation">
+            <a href="#about"><span class="nav-idx">01</span><span data-i18n="nav.about">Profil</span></a>
+            <a href="#projects">
+                <span class="nav-idx">02</span>
+                <span data-i18n="nav.works">Karya</span>
+                <span class="nav-count-badge" id="nav-works-count">5</span>
+            </a>
+            <a href="#skills"><span class="nav-idx">03</span><span data-i18n="nav.skills">Keahlian</span></a>
+            <a href="#experience"><span class="nav-idx">04</span><span data-i18n="nav.journey">Perjalanan</span></a>
+            <a href="#contact"><span class="nav-idx">05</span><span data-i18n="nav.contact">Kontak</span></a>
+        </nav>
+
+        <div class="nav-actions">
+            <!-- Noticeable Bilingual Segmented Switch (Always Visible on PC & Mobile!) -->
+            <button type="button" class="lang-switch has-attention" id="lang-switch" data-active-lang="id" aria-label="Switch Language ID or EN">
+                <svg class="lang-globe-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path>
+                    <path d="M2 12h20"></path>
+                </svg>
+                <span class="lang-track">
+                    <span class="lang-thumb"></span>
+                    <span class="lang-opt active" data-lang-opt="id">ID</span>
+                    <span class="lang-opt" data-lang-opt="en">EN</span>
+                </span>
+            </button>
+
+            <a href="#contact" class="nav-cta-btn" data-magnetic>
+                <span data-i18n="nav.cta">Kolaborasi</span>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"></line><polyline points="7 7 17 7 17 17"></polyline></svg>
+            </a>
+
+            <button type="button" class="hamburger" id="hamburger" aria-label="Open Menu">
+                <span></span>
+                <span></span>
+            </button>
         </div>
-    </nav>
+    </header>
+
+    <!-- ═══ MOBILE SLIDE-OVER DRAWER ═══ -->
     <div class="mobile-overlay" id="mobile-overlay"></div>
-    <div class="mobile-menu" id="mobile-menu">
-        <a href="#hero">Home</a>
-        <a href="#about">About</a>
-        <a href="#skills">Skills</a>
-        <a href="#projects">Projects</a>
-        <a href="#experience">Experience</a>
-        <a href="#education">Education</a>
-        <a href="#contact">Contact</a>
-        <a href="#" onclick="window.adminPanel.open(); closeMenu(); return false;" style="color: var(--accent); border-top: 1px solid var(--border); margin-top: 10px; padding-top: 15px;">Login Admin</a>
-    </div>
+    <aside class="mobile-menu" id="mobile-menu" aria-label="Mobile Menu">
+        <div class="mobile-menu-head">
+            <span class="mono-label">NAVIGATION</span>
+            <button type="button" class="icon-close-btn" id="mobile-menu-close" aria-label="Close Menu">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+        </div>
+        <div class="mobile-menu-links">
+            <a href="#hero"><span class="nav-idx">00</span><span data-i18n="dock.home">Beranda</span></a>
+            <a href="#about"><span class="nav-idx">01</span><span data-i18n="nav.about">Profil</span></a>
+            <a href="#projects"><span class="nav-idx">02</span><span data-i18n="nav.works">Karya</span></a>
+            <a href="#skills"><span class="nav-idx">03</span><span data-i18n="nav.skills">Keahlian</span></a>
+            <a href="#experience"><span class="nav-idx">04</span><span data-i18n="nav.journey">Perjalanan</span></a>
+            <a href="#contact"><span class="nav-idx">05</span><span data-i18n="nav.contact">Kontak</span></a>
+        </div>
+        <div class="mobile-menu-footer">
+            <button type="button" class="mobile-admin-trigger" id="mobile-admin-btn">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                <span data-i18n="nav.admin">Admin Studio</span>
+            </button>
+        </div>
+    </aside>
 
-    <!-- ═══ HERO SECTION ═══ -->
-    <section class="hero" id="hero">
-        <div class="hero-video-wrap">
-            <video autoplay muted loop playsinline id="hero-video">
-                <source src="images/Vidio.mp4" type="video/mp4">
-            </video>
-            <div class="hero-video-overlay"></div>
-        </div>
-        <div class="hero-energy"></div>
-        <!-- 3D Floating Orbs for Parallax -->
-        <div class="hero-float-elements" aria-hidden="true">
-            <div class="float-orb float-orb-1" data-speed="0.03"></div>
-            <div class="float-orb float-orb-2" data-speed="0.06"></div>
-            <div class="float-orb float-orb-3" data-speed="0.02"></div>
-            <div class="float-orb float-orb-4" data-speed="0.045"></div>
-            <div class="float-orb float-orb-5" data-speed="0.035"></div>
-        </div>
-        <div class="hero-grid-bg" aria-hidden="true"></div>
-        <div class="hero-badge" data-parallax="0.8">
-            <span class="dot"></span>
-            Fresh Graduate · Ready for Full-Time
-        </div>
-        <h1 class="hero-name" data-parallax="0.5">
-            <span class="first-name">JAYYID JIDDAN</span>
-            <span class="last-name">Bachelor of Computer Science</span>
-        </h1>
-        <p class="hero-role" data-parallax="0.7">Web Developer &amp; AI Enthusiast</p>
-        <p class="hero-desc" data-parallax="0.6">
-            Sarjana Ilmu Komputer yang membangun solusi digital nyata dari aplikasi Monitoring Online hingga UMKM Solution. Saya bukan hanya coder, saya seorang <strong>builder</strong>.
-        </p>
-        <div class="hero-cta" data-parallax="0.4">
-            <a href="#projects" class="btn btn-primary">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
-                View Projects
-            </a>
-            <a href="#" class="btn btn-secondary" id="download-cv-btn">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-                Download CV
-            </a>
-        </div>
-        <!-- Scroll Indicator -->
-        <div class="scroll-indicator">
-            <div class="scroll-mouse">
-                <div class="scroll-wheel"></div>
+    <!-- ═══ MOBILE FLOATING GLASS DOCK (APP-GRADE THUMB NAVIGATION) ═══ -->
+    <nav class="mobile-dock" id="mobile-dock" aria-label="Quick Mobile Navigation">
+        <a href="#hero" class="dock-item active" data-dock-section="hero">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+            <span data-i18n="dock.home">Beranda</span>
+        </a>
+        <a href="#about" class="dock-item" data-dock-section="about">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            <span data-i18n="dock.about">Profil</span>
+        </a>
+        <a href="#projects" class="dock-item dock-item-featured" data-dock-section="projects">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+            <span data-i18n="dock.works">Karya</span>
+        </a>
+        <a href="#experience" class="dock-item" data-dock-section="experience">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            <span data-i18n="dock.journey">Jejak</span>
+        </a>
+        <a href="#contact" class="dock-item" data-dock-section="contact">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            <span data-i18n="dock.contact">Kontak</span>
+        </a>
+    </nav>
+
+    <main>
+        <!-- ═══ HERO SECTION ═══ -->
+        <section class="hero" id="hero">
+            <div class="hero-video-wrap">
+                <video autoplay muted loop playsinline preload="metadata" id="hero-video">
+                    <source src="images/Vidio.mp4" type="video/mp4">
+                </video>
+                <div class="hero-video-overlay"></div>
             </div>
-            <span>Scroll Down</span>
-        </div>
-    </section>
+            <div class="hero-grid-bg" aria-hidden="true"></div>
 
-    <!-- ═══ STORYTELLING: Hero → About ═══ -->
-    <div class="section-divider">
-        <div class="divider-text reveal">
-            <span class="divider-number">01</span>
-            PERKENALAN
-        </div>
-    </div>
-
-    <!-- ═══ ABOUT SECTION ═══ -->
-    <section id="about">
-        <div class="container">
-            <div class="section-header reveal">
-                <div class="section-tag">About</div>
-                <h2 class="section-title">The Builder</h2>
-                <p class="section-subtitle">Lebih dari sekadar kode — ini adalah passion yang diwujudkan.</p>
-            </div>
-            <div class="about-grid">
-                <div class="about-image-wrapper reveal">
-                    <div class="about-image-frame" id="about-image-frame"></div>
+            <div class="hero-inner">
+                <div class="hero-telemetry">
+                    <span data-i18n="hero.location">SUMATERA UTARA, ID</span>
+                    <span class="telemetry-sep">·</span>
+                    <span id="local-clock">--:-- WIB</span>
                 </div>
-                <div class="about-text reveal">
-                    <h3>Jayyid Jiddan, S.Kom</h3>
-                    <p>
-                        Saya adalah lulusan <strong>S1 Ilmu Komputer</strong> dari UIN Sumatera Utara dengan GPA 3.52/4.00. Selama kuliah, saya tidak hanya belajar teori — namun saya langsung membangun aplikasi nyata yang digunakan oleh publik.
-                    </p>
-                    <p>
-                        Pengalaman magang di <strong>PT. Socfin Indonesia</strong> mengasah kemampuan saya dalam software testing dan kolaborasi tim. Seorang Builder tidak hanya memperbaiki namun juga harus bisa mencari masalah terhadap aplikasi mereka.
-                    </p>
-                    <p>
-                        Saat ini saya passionate di <strong>AI-assisted development</strong> — memanfaatkan kecerdasan buatan untuk mempercepat dan meningkatkan kualitas pengembangan software.
-                    </p>
-                    <div class="about-quote">
-                        <p>Fresh Graduate bukan berarti tanpa pengalaman — saya membuktikannya dengan karya nyata.</p>
-                    </div>
-                    <div class="stats-row" id="stats-row">
-                        <div class="stat-item">
-                            <div class="stat-number" data-target="5">0</div>
-                            <div class="stat-label">Projects Live</div>
-                        </div>
-                        <div class="stat-item">
-                            <div class="stat-number" data-target="1">0</div>
-                            <div class="stat-label">Internship</div>
-                        </div>
-                        <div class="stat-item">
-                            <div class="stat-number" data-target="3.52" data-decimal="true">0</div>
-                            <div class="stat-label">GPA</div>
-                        </div>
-                        <div class="stat-item">
-                            <div class="stat-number" data-target="7">0</div>
-                            <div class="stat-label">Years As a Coder</div>
-                        </div>
-                    </div>
+
+                <div class="hero-badge">
+                    <span class="pulse-dot"></span>
+                    <span data-i18n="hero.badge">Sarjana Ilmu Komputer · Terbuka untuk Full-Time &amp; Kolaborasi</span>
                 </div>
+
+                <h1 class="hero-name">
+                    <span class="first-name" id="hero-display-name">JAYYID JIDDAN</span>
+                    <span class="last-name" data-i18n="hero.degree">Bachelor of Computer Science · S.Kom</span>
+                </h1>
+
+                <p class="hero-role" data-i18n="hero.role">Full-Stack Web Developer &amp; AI Builder</p>
+
+                <p class="hero-desc" data-i18n="hero.desc">
+                    Merancang dan membangun produk digital nyata — dari sistem instansi pemerintahan, e-commerce UMKM, hingga platform analitik berbasis AI. Bukan sekadar menulis kode, melainkan melahirkan solusi yang bekerja di dunia nyata.
+                </p>
+
+                <div class="hero-cta">
+                    <a href="#projects" class="btn btn-primary" data-magnetic>
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+                        <span data-i18n="hero.ctaWorks">Jelajahi Karya</span>
+                        <span class="btn-counter" id="hero-works-count">5</span>
+                    </a>
+                    <button type="button" class="btn btn-secondary" id="download-cv-btn" data-magnetic>
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                        <span data-i18n="hero.ctaCV">Unduh CV (ID)</span>
+                    </button>
+                </div>
+
+                <a href="#about" class="scroll-indicator" aria-label="Scroll to Profile">
+                    <span class="scroll-line-track"><span class="scroll-line-Runner"></span></span>
+                    <span data-i18n="hero.scroll">Gulir Eksplorasi</span>
+                </a>
+            </div>
+        </section>
+
+        <!-- ═══ LIVE ACTIVITY PULSE BAR ═══ -->
+        <div class="activity-pulse-bar" id="activity-pulse-bar">
+            <div class="container activity-pulse-inner">
+                <div class="pulse-badge">
+                    <span class="pulse-dot"></span>
+                    <span data-i18n="pulse.tag">AKTIVITAS &amp; KARYA HIDUP</span>
+                </div>
+                <div class="pulse-content">
+                    <span class="pulse-prefix" data-i18n="pulse.prefix">Fokus Terkini:</span>
+                    <strong class="pulse-project-name" id="pulse-project-name">Nawaitu.</strong>
+                    <span class="pulse-project-meta" id="pulse-project-meta">· Aplikasi &amp; Sistem</span>
+                </div>
+                <button type="button" class="pulse-action" id="pulse-action-btn">
+                    <span data-i18n="pulse.cta">Lihat Detail</span>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                </button>
             </div>
         </div>
-    </section>
 
-    <!-- ═══ STORYTELLING: About → Skills ═══ -->
-    <div class="section-divider">
-        <div class="divider-text reveal">
-            <span class="divider-number">02</span>
-            KEMAMPUAN
-        </div>
-    </div>
-
-    <!-- ═══ SKILLS SECTION ═══ -->
-    <section id="skills">
-        <div class="container">
-            <div class="section-header reveal">
-                <div class="section-tag">Arsenal</div>
-                <h2 class="section-title">Arsenal Teknologi</h2>
-                <p class="section-subtitle">Tools dan skills yang saya gunakan untuk membangun masa depan digital.</p>
-            </div>
-            <div class="skills-grid reveal" id="skills-grid">
-                <div class="skill-group" data-tilt>
-                    <h4>Languages &amp; Web</h4>
-                    <div class="skill-list">
-                        <span class="skill-tag">PHP</span>
-                        <span class="skill-tag">SQL</span>
-                        <span class="skill-tag">JavaScript</span>
-                        <span class="skill-tag">HTML5</span>
-                        <span class="skill-tag">CSS3</span>
-                        <span class="skill-tag">Python</span>
+        <!-- ═══ 01 / PROFILE SECTION ═══ -->
+        <section id="about" class="section-block">
+            <div class="container">
+                <div class="editorial-header reveal">
+                    <div class="editorial-kicker" data-i18n="about.index">01 / PROFIL EKSEKUTIF</div>
+                    <div class="editorial-title-row">
+                        <h2 class="section-title" data-i18n="about.title">Builder yang Berangkat dari Masalah Nyata.</h2>
+                        <p class="section-subtitle" data-i18n="about.subtitle">Menggabungkan ketajaman rekayasa perangkat lunak, pengujian kualitas sistem, dan kecepatan AI modern.</p>
                     </div>
                 </div>
-                <div class="skill-group" data-tilt>
-                    <h4>AI &amp; Tools</h4>
-                    <div class="skill-list">
-                        <span class="skill-tag">Claude Code</span>
-                        <span class="skill-tag">Antigravity</span>
-                        <span class="skill-tag">Cursor</span>
-                        <span class="skill-tag">Codex</span>
-                        <span class="skill-tag">Git</span>
-                        <span class="skill-tag">Railway</span>
-                        <span class="skill-tag">Vercel</span>
-                        <span class="skill-tag">Hugging Face</span>
-                    </div>
-                </div>
-                <div class="skill-group" data-tilt>
-                    <h4>Productivity</h4>
-                    <div class="skill-list">
-                        <span class="skill-tag">Microsoft Word</span>
-                        <span class="skill-tag">Microsoft Excel</span>
-                        <span class="skill-tag">Microsoft PowerPoint</span>
-                    </div>
-                </div>
-                <div class="skill-group" data-tilt>
-                    <h4>Design</h4>
-                    <div class="skill-list">
-                        <span class="skill-tag">UI/UX Design</span>
-                        <span class="skill-tag">Desain Digital</span>
-                        <span class="skill-tag">Figma</span>
-                        <span class="skill-tag">Canva</span>
-                    </div>
-                </div>
-                <div class="skill-group" data-tilt>
-                    <h4>Soft Skills</h4>
-                    <div class="skill-list">
-                        <span class="skill-tag">Leadership</span>
-                        <span class="skill-tag">Problem Solving</span>
-                        <span class="skill-tag">Teamwork</span>
-                        <span class="skill-tag">Communication</span>
-                        <span class="skill-tag">Adaptability</span>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
 
-    <!-- ═══ STORYTELLING: Skills → Projects ═══ -->
-    <div class="section-divider">
-        <div class="divider-text reveal">
-            <span class="divider-number">03</span>
-            KARYA NYATA
-        </div>
-    </div>
-
-    <!-- ═══ PROJECTS SECTION ═══ -->
-    <section id="projects">
-        <div class="container">
-            <div class="section-header reveal">
-                <div class="section-tag">Projects</div>
-                <h2 class="section-title">Maha Karya</h2>
-                <p class="section-subtitle">Aplikasi dihadirkan atas dasar keperluan dan masalah yang dialami. <strong>So Welcome To My Project !!!</strong></p>
-            </div>
-            <div id="projects-grid">
-                <!-- Rendered dynamically by app.js -->
-            </div>
-        </div>
-    </section>
-
-    <!-- ═══ STORYTELLING: Projects → Experience ═══ -->
-    <div class="section-divider">
-        <div class="divider-text reveal">
-            <span class="divider-number">04</span>
-            PERJALANAN
-        </div>
-    </div>
-
-    <!-- ═══ EXPERIENCE SECTION ═══ -->
-    <section id="experience">
-        <div class="container">
-            <div class="section-header reveal">
-                <div class="section-tag">Journey</div>
-                <h2 class="section-title">Perjalanan</h2>
-                <p class="section-subtitle">Setiap langkah membentuk siapa saya hari ini.</p>
-            </div>
-            <div class="timeline">
-                <div class="timeline-item reveal">
-                    <div class="timeline-dot"></div>
-                    <div class="timeline-date">2021 - Present</div>
-                    <div class="timeline-title">Owner &amp; SIPLAH Vendor</div>
-                    <div class="timeline-company">UMIJIDDAN ELEKTRONIK</div>
-                    <div class="timeline-location">Deli Serdang, Sumatera Utara</div>
-                    <div class="timeline-desc">"Mendirikan dan mengelola vendor SIPLAH di bidang elektronik. Membuktikan jiwa entrepreneurship sejak awal kuliah."</div>
-                </div>
-                <div class="timeline-item reveal">
-                    <div class="timeline-dot"></div>
-                    <div class="timeline-date">Nov - Dec 2023</div>
-                    <div class="timeline-title">Software Testing Intern</div>
-                    <div class="timeline-company">PT. SOCFIN INDONESIA</div>
-                    <div class="timeline-location">Kota Medan, Sumatera Utara</div>
-                    <div class="timeline-desc">"Testing aplikasi internal perusahaan, identifikasi bug &amp; error, koordinasi dengan tim developer untuk optimalisasi sistem."</div>
-                </div>
-                <div class="timeline-item reveal">
-                    <div class="timeline-dot"></div>
-                    <div class="timeline-date">Dec 2021 - Nov 2022</div>
-                    <div class="timeline-title">Programming Instructor</div>
-                    <div class="timeline-company">HAXORS</div>
-                    <div class="timeline-location">UIN Sumatera Utara</div>
-                    <div class="timeline-desc">"Mengajar pemrograman, mendiskusikan pengembangan web &amp; app, serta berkolaborasi dalam debugging dan problem solving."</div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- ═══ STORYTELLING: Experience → Education ═══ -->
-    <div class="section-divider">
-        <div class="divider-text reveal">
-            <span class="divider-number">05</span>
-            PENDIDIKAN
-        </div>
-    </div>
-
-    <!-- ═══ EDUCATION SECTION ═══ -->
-    <section id="education">
-        <div class="container">
-            <div class="section-header reveal">
-                <div class="section-tag">Education</div>
-                <h2 class="section-title">Education</h2>
-                <p class="section-subtitle">Menurut saya ilmu itu menentukan seberapa layak kita untuk berbicara.</p>
-            </div>
-            <div class="edu-card reveal" data-tilt>
-                <div class="edu-degree">Pendidikan Terakhir</div>
-                <div class="edu-school">Universitas Islam Negeri Sumatera Utara</div>
-                <div class="edu-degree">S1 Ilmu Komputer</div>
-                <div class="edu-year">2021 - 2026</div>
-                <div class="edu-gpa-number" id="gpa-number">0.00</div>
-                <div class="edu-gpa-label">GPA / 4.00</div>
-            </div>
-        </div>
-    </section>
-
-    <!-- ═══ STORYTELLING: Education → Contact ═══ -->
-    <div class="section-divider">
-        <div class="divider-text reveal">
-            <span class="divider-number">06</span>
-            KOLABORASI
-        </div>
-    </div>
-
-    <!-- ═══ CONTACT SECTION ═══ -->
-    <section id="contact">
-        <div class="container">
-            <div class="section-header reveal">
-                <div class="section-tag">Connect</div>
-                <h2 class="section-title">Let's Build Something Great</h2>
-                <p class="section-subtitle">Open for Full-Time Opportunities — On-Site atau Remote</p>
-            </div>
-            <div class="contact-grid">
-                <div class="contact-info reveal">
-                    <h3>Hubungi Saya</h3>
-                    <p>Saya terbuka untuk diskusi tentang peluang kerja, kolaborasi proyek, atau sekadar ngobrol tentang teknologi.</p>
-
-                    <div class="contact-item">
-                        <div class="contact-item-icon">📩</div>
-                        <div class="contact-item-text">
-                            <div class="contact-item-label">Email</div>
-                            <div class="contact-item-value">jayyidjiddan87@gmail.com</div>
-                        </div>
-                        <button class="contact-action" onclick="copyToClipboard('jayyidjiddan87@gmail.com')">Copy</button>
-                    </div>
-
-                    <div class="contact-item">
-                        <div class="contact-item-icon">🗨️</div>
-                        <div class="contact-item-text">
-                            <div class="contact-item-label">WhatsApp</div>
-                            <div class="contact-item-value">+62 831-1609-7928</div>
-                        </div>
-                        <a href="https://wa.me/6283116097928" target="_blank" class="contact-action">Chat</a>
-                    </div>
-
-                    <div class="contact-item">
-                        <div class="contact-item-icon">🏂</div>
-                        <div class="contact-item-text">
-                            <div class="contact-item-label">Another Portfolio</div>
-                            <div class="contact-item-value">jyydan.github.io</div>
-                        </div>
-                        <a href="https://jyydan.github.io/PORTOFOLIO/" target="_blank" class="contact-action">Visit</a>
-                    </div>
-
-                    <div class="contact-item">
-                        <div class="contact-item-icon">📍</div>
-                        <div class="contact-item-text">
-                            <div class="contact-item-label">Lokasi</div>
-                            <div class="contact-item-value">Deli Serdang, Sumatera Utara</div>
+                <div class="about-grid">
+                    <div class="about-visual-col reveal">
+                        <div class="about-frame-card" data-spotlight>
+                            <div class="frame-corner tl"></div>
+                            <div class="frame-corner tr"></div>
+                            <div class="frame-corner bl"></div>
+                            <div class="frame-corner br"></div>
+                            <div class="about-image-frame" id="about-image-frame"></div>
+                            <div class="about-frame-caption">
+                                <span class="mono-tag">JAYYID JIDDAN, S.KOM</span>
+                                <span class="mono-coord">3.55°N · 98.87°E</span>
+                            </div>
                         </div>
                     </div>
 
-                    <p class="contact-closing">"Kapan nih mau kerja bareng? Ditunggu ya !!!"</p>
+                    <div class="about-copy-col reveal">
+                        <h3 class="about-name-heading" data-i18n="about.heading">Jayyid Jiddan, S.Kom</h3>
+                        <p data-i18n-html="about.p1">
+                            Saya lulusan <strong>S1 Ilmu Komputer</strong> dari Universitas Islam Negeri Sumatera Utara (IPK 3.52/4.00). Sejak masa perkuliahan, fokus saya bukan berhenti di teori kelas — melainkan menerjemahkan kebutuhan riil menjadi aplikasi yang langsung digunakan publik dan instansi.
+                        </p>
+                        <p data-i18n-html="about.p2">
+                            Pengalaman magang sebagai <strong>Software Testing Intern di PT. Socfin Indonesia</strong> menempa disiplin kualitas saya: seorang builder sejati tidak hanya merakit fitur, tetapi juga memburu celah dan bug hingga sistem benar-benar tangguh.
+                        </p>
+                        <p data-i18n-html="about.p3">
+                            Saat ini saya memadukan <strong>Full-Stack Web Engineering</strong> dengan <strong>AI-Augmented Workflow</strong> untuk membangun arsitektur produk yang cepat, presisi, dan bernilai bisnis tinggi.
+                        </p>
+
+                        <blockquote class="editorial-quote">
+                            <p data-i18n="about.quote">Gelar akademik adalah fondasi — pembuktian sesungguhnya ada pada karya nyata yang hidup dan menyelesaikan masalah orang lain.</p>
+                        </blockquote>
+
+                        <div class="stats-row" id="stats-row">
+                            <div class="stat-card" data-spotlight>
+                                <div class="stat-number" id="stat-works-number" data-target="5">5</div>
+                                <div class="stat-label" data-i18n="about.statWorks">Karya &amp; Aktivitas</div>
+                            </div>
+                            <div class="stat-card" data-spotlight>
+                                <div class="stat-number" data-target="3">0</div>
+                                <div class="stat-label" data-i18n="about.statRoles">Peran Profesional</div>
+                            </div>
+                            <div class="stat-card" data-spotlight>
+                                <div class="stat-number" data-target="3.52" data-decimal="true">0.00</div>
+                                <div class="stat-label" data-i18n="about.statGpa">IPK / 4.00</div>
+                            </div>
+                            <div class="stat-card" data-spotlight>
+                                <div class="stat-number" data-target="7" data-suffix="+">0</div>
+                                <div class="stat-label" data-i18n="about.statYears">Tahun Ngoding</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ═══ 02 / LIVING WORKS & ACTIVITY HUB (CENTERPIECE) ═══ -->
+        <section id="projects" class="section-block section-works">
+            <div class="container">
+                <div class="editorial-header reveal">
+                    <div class="editorial-kicker" data-i18n="works.index">02 / REKAM KARYA &amp; AKTIVITAS</div>
+                    <div class="editorial-title-row">
+                        <h2 class="section-title" data-i18n="works.title">Arsip Karya &amp; Aktivitas Hidup</h2>
+                        <p class="section-subtitle" data-i18n="works.subtitle">Ruang dokumentasi hidup dari setiap aplikasi produksi, proyek klien, riset AI, dan kegiatan profesional yang terus diperbarui.</p>
+                    </div>
                 </div>
 
-                <div class="contact-form reveal">
-                    <form id="contact-form">
-                        <div class="form-group">
-                            <label>Nama</label>
-                            <input type="text" name="from_name" id="contact-name" placeholder="Nama Anda" required>
-                        </div>
-                        <div class="form-group">
-                            <label>Email</label>
-                            <input type="email" name="from_email" id="contact-email" placeholder="email@example.com" required>
-                        </div>
-                        <div class="form-group">
-                            <label>Pesan</label>
-                            <textarea name="message" id="contact-message" placeholder="Tulis pesan Anda di sini..." required></textarea>
-                        </div>
-                        <button type="submit" class="submit-btn" id="submit-btn">
-                            <span class="btn-text">Kirim Pesan</span>
-                            <span class="btn-loading" style="display:none;">
-                                <span class="spinner"></span> Mengirim...
-                            </span>
+                <!-- Interactive Filter & View Controls -->
+                <div class="works-toolbar reveal">
+                    <div class="works-filters" id="works-filters" role="tablist" aria-label="Filter Works by Category">
+                        <button type="button" class="filter-chip active" data-filter="all">
+                            <span data-i18n="works.filterAll">Semua</span>
+                            <span class="chip-count" id="count-all">0</span>
                         </button>
-                        <div class="form-status" id="form-status"></div>
-                    </form>
+                        <button type="button" class="filter-chip" data-filter="app">
+                            <span data-i18n="works.filterApp">Aplikasi &amp; Sistem</span>
+                            <span class="chip-count" id="count-app">0</span>
+                        </button>
+                        <button type="button" class="filter-chip" data-filter="work">
+                            <span data-i18n="works.filterWork">Pekerjaan &amp; Klien</span>
+                            <span class="chip-count" id="count-work">0</span>
+                        </button>
+                        <button type="button" class="filter-chip" data-filter="activity">
+                            <span data-i18n="works.filterActivity">Kegiatan &amp; Riset</span>
+                            <span class="chip-count" id="count-activity">0</span>
+                        </button>
+                    </div>
+
+                    <div class="works-view-toggle" role="group" aria-label="Layout Mode">
+                        <button type="button" class="view-mode-btn active" data-view-mode="showcase" title="Editorial Showcase">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="8" rx="1.5"/><rect x="3" y="14" width="18" height="7" rx="1.5"/></svg>
+                            <span data-i18n="works.viewShowcase">Mode Sinematik</span>
+                        </button>
+                        <button type="button" class="view-mode-btn" data-view-mode="archive" title="Compact Archive Index">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+                            <span data-i18n="works.viewArchive">Mode Indeks</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Dynamic Works Container -->
+                <div id="projects-grid"></div>
+            </div>
+        </section>
+
+        <!-- ═══ 03 / BENTO CAPABILITIES SECTION ═══ -->
+        <section id="skills" class="section-block">
+            <div class="container">
+                <div class="editorial-header reveal">
+                    <div class="editorial-kicker" data-i18n="skills.index">03 / KAPABILITAS TEKNIS</div>
+                    <div class="editorial-title-row">
+                        <h2 class="section-title" data-i18n="skills.title">Arsitektur &amp; Persenjataan</h2>
+                        <p class="section-subtitle" data-i18n="skills.subtitle">Ekosistem teknologi yang saya gunakan untuk merancang, menguji, dan meluncurkan produk digital end-to-end.</p>
+                    </div>
+                </div>
+
+                <div class="bento-skills-grid">
+                    <!-- Pillar 1 -->
+                    <article class="bento-card bento-wide reveal" data-spotlight>
+                        <div class="bento-card-head">
+                            <div class="bento-icon-box">
+                                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+                            </div>
+                            <span class="mono-index">01</span>
+                        </div>
+                        <h3 data-i18n="skills.c1.title">Full-Stack Web Engineering</h3>
+                        <p data-i18n="skills.c1.desc">Membangun aplikasi web responsif, sistem informasi instansi, dan arsitektur database relasional maupun cloud.</p>
+                        <div class="skill-pills">
+                            <span class="skill-pill">JavaScript (ES6+)</span>
+                            <span class="skill-pill">PHP</span>
+                            <span class="skill-pill">Python</span>
+                            <span class="skill-pill">SQL &amp; MySQL</span>
+                            <span class="skill-pill">HTML5 Semantic</span>
+                            <span class="skill-pill">Modern CSS3</span>
+                            <span class="skill-pill">Firebase / Cloud DB</span>
+                            <span class="skill-pill">PWA Architecture</span>
+                        </div>
+                    </article>
+
+                    <!-- Pillar 2 -->
+                    <article class="bento-card reveal" data-spotlight>
+                        <div class="bento-card-head">
+                            <div class="bento-icon-box">
+                                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v4"/><path d="m16.2 7.8 2.9-2.9"/><path d="M18 12h4"/><path d="m16.2 16.2 2.9 2.9"/><path d="M12 18v4"/><path d="m4.9 19.1 2.9-2.9"/><path d="M2 12h4"/><path d="m4.9 4.9 2.9 2.9"/><circle cx="12" cy="12" r="3"/></svg>
+                            </div>
+                            <span class="mono-index">02</span>
+                        </div>
+                        <h3 data-i18n="skills.c2.title">AI-Augmented &amp; Cloud Ops</h3>
+                        <p data-i18n="skills.c2.desc">Akselerasi siklus pengembangan, otomasi cerdas, dan deployment produksi lintas infrastruktur cloud modern.</p>
+                        <div class="skill-pills">
+                            <span class="skill-pill">Claude Code</span>
+                            <span class="skill-pill">Antigravity</span>
+                            <span class="skill-pill">Cursor</span>
+                            <span class="skill-pill">Codex</span>
+                            <span class="skill-pill">Vercel</span>
+                            <span class="skill-pill">Railway</span>
+                            <span class="skill-pill">Hugging Face</span>
+                            <span class="skill-pill">Git &amp; GitHub</span>
+                        </div>
+                    </article>
+
+                    <!-- Pillar 3 -->
+                    <article class="bento-card reveal" data-spotlight>
+                        <div class="bento-card-head">
+                            <div class="bento-icon-box">
+                                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/></svg>
+                            </div>
+                            <span class="mono-index">03</span>
+                        </div>
+                        <h3 data-i18n="skills.c3.title">UI/UX &amp; Product Craft</h3>
+                        <p data-i18n="skills.c3.desc">Merancang antarmuka berkelas dengan hierarki tipografi tajam, mikro-interaksi halus, dan orientasi mobile-first.</p>
+                        <div class="skill-pills">
+                            <span class="skill-pill">UI/UX Systems</span>
+                            <span class="skill-pill">Mobile-First Design</span>
+                            <span class="skill-pill">Figma</span>
+                            <span class="skill-pill">Interactive Motion</span>
+                            <span class="skill-pill">Visual Branding</span>
+                        </div>
+                    </article>
+
+                    <!-- Pillar 4 -->
+                    <article class="bento-card bento-wide reveal" data-spotlight>
+                        <div class="bento-card-head">
+                            <div class="bento-icon-box">
+                                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+                            </div>
+                            <span class="mono-index">04</span>
+                        </div>
+                        <h3 data-i18n="skills.c4.title">QA, Operations &amp; Leadership</h3>
+                        <p data-i18n="skills.c4.desc">Pengujian perangkat lunak sistematis, manajemen vendor pengadaan SIPLAH, instruktur koding, dan kolaborasi lintas tim.</p>
+                        <div class="skill-pills">
+                            <span class="skill-pill">Software QA &amp; Bug Hunting</span>
+                            <span class="skill-pill">SIPLAH Procurement Ops</span>
+                            <span class="skill-pill">Technical Mentoring</span>
+                            <span class="skill-pill">Problem Solving</span>
+                            <span class="skill-pill">Team Leadership</span>
+                            <span class="skill-pill">Enterprise Reporting</span>
+                        </div>
+                    </article>
                 </div>
             </div>
-        </div>
-    </section>
+        </section>
 
-    <!-- ═══ FOOTER ═══ -->
+        <!-- ═══ 04 / JOURNEY & ACADEMIC TRACK ═══ -->
+        <section id="experience" class="section-block">
+            <div class="container">
+                <div class="editorial-header reveal">
+                    <div class="editorial-kicker" data-i18n="journey.index">04 / JEJAK KARIER &amp; AKADEMIK</div>
+                    <div class="editorial-title-row">
+                        <h2 class="section-title" data-i18n="journey.title">Pengalaman &amp; Fondasi Ilmu</h2>
+                        <p class="section-subtitle" data-i18n="journey.subtitle">Rekam perjalanan kewirausahaan teknologi, pengujian perangkat lunak korporasi, dan latar belakang akademik.</p>
+                    </div>
+                </div>
+
+                <div class="journey-split-grid">
+                    <!-- Left: Career Timeline -->
+                    <div class="journey-col reveal">
+                        <div class="sub-col-header">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+                            <span data-i18n="journey.expHeading">Pengalaman Profesional</span>
+                        </div>
+
+                        <div class="timeline">
+                            <article class="timeline-item" data-spotlight>
+                                <div class="timeline-node"></div>
+                                <div class="timeline-date" data-i18n="exp.1.date">2021 — Sekarang</div>
+                                <h3 class="timeline-title" data-i18n="exp.1.title">Owner &amp; SIPLAH Procurement Vendor</h3>
+                                <div class="timeline-org">
+                                    <span data-i18n="exp.1.company">UMIJIDDAN ELEKTRONIK</span>
+                                    <span class="org-sep">·</span>
+                                    <span data-i18n="exp.1.loc">Deli Serdang, Sumatera Utara</span>
+                                </div>
+                                <p class="timeline-desc" data-i18n="exp.1.desc">
+                                    Mendirikan dan memimpin operasional vendor pengadaan SIPLAH di sektor elektronik pendidikan, mengelola rantai pasok, kepatuhan dokumen negara, dan layanan institusi sekolah sejak masa awal kuliah.
+                                </p>
+                            </article>
+
+                            <article class="timeline-item" data-spotlight>
+                                <div class="timeline-node"></div>
+                                <div class="timeline-date" data-i18n="exp.2.date">Nov — Des 2023</div>
+                                <h3 class="timeline-title" data-i18n="exp.2.title">Software Testing Intern</h3>
+                                <div class="timeline-org">
+                                    <span data-i18n="exp.2.company">PT. SOCFIN INDONESIA (Socfindo)</span>
+                                    <span class="org-sep">·</span>
+                                    <span data-i18n="exp.2.loc">Kota Medan, Sumatera Utara</span>
+                                </div>
+                                <p class="timeline-desc" data-i18n="exp.2.desc">
+                                    Melaksanakan pengujian menyeluruh pada aplikasi internal perusahaan multinasional perkebunan, mengidentifikasi bug kritis, menyusun laporan skenario uji, dan berkolaborasi langsung dengan tim developer.
+                                </p>
+                            </article>
+
+                            <article class="timeline-item" data-spotlight>
+                                <div class="timeline-node"></div>
+                                <div class="timeline-date" data-i18n="exp.3.date">Des 2021 — Nov 2022</div>
+                                <h3 class="timeline-title" data-i18n="exp.3.title">Programming Instructor</h3>
+                                <div class="timeline-org">
+                                    <span data-i18n="exp.3.company">HAXORS PROGRAMMING CLUB</span>
+                                    <span class="org-sep">·</span>
+                                    <span data-i18n="exp.3.loc">UIN Sumatera Utara</span>
+                                </div>
+                                <p class="timeline-desc" data-i18n="exp.3.desc">
+                                    Membimbing mahasiswa dalam fundamental pemrograman, arsitektur web &amp; aplikasi, serta sesi bedah algoritma dan problem solving teknis.
+                                </p>
+                            </article>
+                        </div>
+                    </div>
+
+                    <!-- Right: Academic Distinction Monument -->
+                    <div class="journey-col reveal" id="education">
+                        <div class="sub-col-header">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+                            <span data-i18n="journey.eduHeading">Kualifikasi Akademik</span>
+                        </div>
+
+                        <div class="edu-monument-card" data-spotlight>
+                            <div class="edu-badge-pill" data-i18n="edu.badge">SARJANA KOMPUTER (S.KOM)</div>
+                            <h3 class="edu-school" data-i18n="edu.school">Universitas Islam Negeri Sumatera Utara</h3>
+                            <p class="edu-major" data-i18n="edu.major">S1 Ilmu Komputer — Fakultas Sains dan Teknologi</p>
+                            <div class="edu-year" data-i18n="edu.year">2021 — 2026</div>
+
+                            <div class="edu-gpa-box">
+                                <div class="edu-gpa-number" id="gpa-number">3.52</div>
+                                <div class="edu-gpa-label" data-i18n="edu.gpaLabel">INDEKS PRESTASI KUMULATIF / 4.00</div>
+                            </div>
+
+                            <p class="edu-note" data-i18n="edu.note">
+                                Fokus pada rekayasa perangkat lunak terapan, sistem informasi, dan pengembangan solusi digital berbasis AI.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ═══ 05 / CONNECT SECTION ═══ -->
+        <section id="contact" class="section-block">
+            <div class="container">
+                <div class="editorial-header reveal">
+                    <div class="editorial-kicker" data-i18n="contact.index">05 / KONEKSI &amp; KOLABORASI</div>
+                    <div class="editorial-title-row">
+                        <h2 class="section-title" data-i18n="contact.title">Mari Bangun Sesuatu yang Berkelas.</h2>
+                        <p class="section-subtitle" data-i18n="contact.subtitle">Terbuka untuk posisi Full-Time (On-Site maupun Remote), proyek pengembangan sistem, serta kolaborasi strategis.</p>
+                    </div>
+                </div>
+
+                <div class="contact-grid">
+                    <div class="contact-info reveal">
+                        <h3 data-i18n="contact.infoTitle">Saluran Komunikasi Langsung</h3>
+                        <p data-i18n="contact.infoDesc">Hubungi saya kapan saja melalui email, WhatsApp, atau formulir pesan instan di samping. Respons cepat untuk tawaran kerja dan proyek serius.</p>
+
+                        <div class="contact-cards">
+                            <!-- Email -->
+                            <div class="contact-card" data-spotlight>
+                                <div class="contact-svg-box">
+                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+                                </div>
+                                <div class="contact-card-body">
+                                    <span class="contact-card-label" data-i18n="contact.emailLabel">Email Resmi</span>
+                                    <span class="contact-card-value">jayyidjiddan87@gmail.com</span>
+                                </div>
+                                <button type="button" class="contact-action-pill" onclick="copyToClipboard('jayyidjiddan87@gmail.com')">
+                                    <span data-i18n="contact.copy">Salin</span>
+                                </button>
+                            </div>
+
+                            <!-- WhatsApp -->
+                            <div class="contact-card" data-spotlight>
+                                <div class="contact-svg-box">
+                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                                </div>
+                                <div class="contact-card-body">
+                                    <span class="contact-card-label" data-i18n="contact.waLabel">WhatsApp Langsung</span>
+                                    <span class="contact-card-value">+62 831-1609-7928</span>
+                                </div>
+                                <a href="https://wa.me/6283116097928" target="_blank" rel="noopener noreferrer" class="contact-action-pill">
+                                    <span data-i18n="contact.chat">Kirim Chat</span>
+                                </a>
+                            </div>
+
+                            <!-- Location -->
+                            <div class="contact-card" data-spotlight>
+                                <div class="contact-svg-box">
+                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+                                </div>
+                                <div class="contact-card-body">
+                                    <span class="contact-card-label" data-i18n="contact.locLabel">Domisili</span>
+                                    <span class="contact-card-value" data-i18n="contact.locValue">Deli Serdang, Sumatera Utara, Indonesia</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="contact-form-card reveal" data-spotlight>
+                        <form id="contact-form">
+                            <div class="form-group">
+                                <label for="contact-name" data-i18n="contact.formName">Nama Lengkap</label>
+                                <input type="text" name="from_name" id="contact-name" data-i18n-placeholder="contact.formNamePh" placeholder="Masukkan nama Anda" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="contact-email" data-i18n="contact.formEmail">Alamat Email</label>
+                                <input type="email" name="from_email" id="contact-email" data-i18n-placeholder="contact.formEmailPh" placeholder="nama@perusahaan.com" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="contact-message" data-i18n="contact.formMsg">Detail Pesan / Proyek</label>
+                                <textarea name="message" id="contact-message" data-i18n-placeholder="contact.formMsgPh" placeholder="Ceritakan kebutuhan tim, tawaran posisi, atau ide proyek Anda..." required></textarea>
+                            </div>
+                            <button type="submit" class="submit-btn" id="submit-btn">
+                                <span class="btn-text" data-i18n="contact.submit">Kirim Pesan Sekarang</span>
+                                <span class="btn-loading" style="display:none;">
+                                    <span class="spinner"></span>
+                                    <span data-i18n="contact.sending">Mengirim Pesan...</span>
+                                </span>
+                            </button>
+                            <div class="form-status" id="form-status"></div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ═══ ARCHITECTURAL FOOTER ═══ -->
     <footer class="footer">
-        <div class="footer-logo">
-            <img src="images/logo.png" alt="Jayyid Jiddan" class="footer-logo-img">
+        <div class="container footer-inner">
+            <div class="footer-brand">
+                <img src="images/logo-nav.png" alt="Jayyid Jiddan" class="footer-logo-img" width="84" height="79">
+                <p class="footer-crafted" data-i18n="footer.crafted">Dirancang &amp; Dikembangkan oleh Jayyid Jiddan, S.Kom · Sumatera Utara, Indonesia</p>
+            </div>
+            <div class="footer-bottom-bar">
+                <p class="footer-copy">&copy; <span id="footer-year">2026</span> Jayyid Jiddan. <span data-i18n="footer.rights">Seluruh Hak Cipta Dilindungi.</span></p>
+                <!-- Discreet Creator Admin Studio Button (Never Forget How to Add Projects!) -->
+                <button type="button" class="footer-admin-btn" id="footer-admin-btn" title="Open Creator Admin Studio">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                    <span data-i18n="nav.admin">Admin Studio</span>
+                </button>
+            </div>
         </div>
-        <p class="footer-text">
-            &copy; 2026 Jayyid Jiddan. All Rights Reserved.<br>
-            as <span class="accent">Sains &amp; Technology</span> &amp; <span class="accent">Computer Science</span> from Deli Serdang, Sumatera Utara
-        </p>
     </footer>
 
-    <!-- ═══ TOAST ═══ -->
-    <div class="toast" id="toast">Copied to clipboard</div>
+    <!-- ═══ TOAST NOTIFICATION ═══ -->
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-    <!-- ═══════════════════════════════════════════════ -->
-    <!-- ═══ PROJECT FULLSCREEN SHOWCASE (NEW) ═══ -->
-    <!-- ═══════════════════════════════════════════════ -->
-    <div id="project-fullscreen-overlay" class="project-fullscreen">
-        <button class="project-fs-close" id="project-fs-close">
-            <span class="close-text">BACK</span>
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-        </button>
-        
-        <div class="project-fs-scrollarea">
-            <div class="project-fs-hero">
-                <div class="fs-hero-bg">
-                    <img id="fs-main-img" src="" alt="Project Hero">
-                    <div class="fs-hero-overlay"></div>
-                </div>
-                <div class="fs-hero-content">
-                    <div class="fs-status" id="fs-status"></div>
+    <!-- ═══════════════════════════════════════════════════════════════════ -->
+    <!-- ═══ FULLSCREEN PROJECT & ACTIVITY CASE STUDY SHEET ═══ -->
+    <!-- ═══════════════════════════════════════════════════════════════════ -->
+    <div id="project-fullscreen-overlay" class="project-fullscreen" aria-hidden="true">
+        <div class="fs-topbar">
+            <div class="fs-topbar-left">
+                <span class="fs-index-pill" id="fs-index-pill">01</span>
+                <div class="fs-status" id="fs-status"></div>
+            </div>
+            <button type="button" class="project-fs-close" id="project-fs-close">
+                <span data-i18n="fs.back">Tutup</span>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+        </div>
+
+        <div class="project-fs-scrollarea" id="project-fs-scrollarea">
+            <div class="fs-container">
+                <!-- Title & Tags Header -->
+                <header class="fs-header">
+                    <div class="fs-kicker-row">
+                        <span class="fs-cat-badge" id="fs-cat-badge"></span>
+                        <span class="fs-period-badge" id="fs-period-badge"></span>
+                    </div>
                     <h1 class="fs-title" id="fs-title"></h1>
                     <div class="fs-tags" id="fs-tags"></div>
-                </div>
-            </div>
+                </header>
 
-            <div class="project-fs-body">
+                <!-- Uncropped Luxury Showcase Media Stage (Supports Swipe + Zoom) -->
+                <div class="fs-stage-wrap" id="fs-stage-wrap">
+                    <div class="fs-stage-main" id="fs-stage-main">
+                        <img id="fs-stage-blur" class="fs-stage-blur" src="" alt="" aria-hidden="true">
+                        <img id="fs-main-img" class="fs-main-img" src="" alt="Project Visual">
+                        <button type="button" class="fs-stage-nav prev" id="fs-stage-prev" aria-label="Previous Image">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+                        </button>
+                        <button type="button" class="fs-stage-nav next" id="fs-stage-next" aria-label="Next Image">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+                        </button>
+                        <div class="fs-stage-counter" id="fs-stage-counter">1 / 1</div>
+                        <button type="button" class="fs-stage-zoom" id="fs-stage-zoom" aria-label="Inspect Fullscreen">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+                        </button>
+                    </div>
+                    <div class="fs-thumb-strip" id="fs-thumb-strip"></div>
+                </div>
+
+                <!-- Structured Case Study Body -->
                 <div class="fs-body-grid">
                     <div class="fs-main-desc">
-                        <h3>About This Project</h3>
-                        <div id="fs-description"></div>
+                        <h3 data-i18n="fs.overview">Ringkasan &amp; Konteks</h3>
+                        <p id="fs-description"></p>
                         <div class="fs-links" id="fs-links"></div>
                     </div>
-                    <div class="fs-side-info">
-                        <h3>Tech Stack</h3>
+
+                    <aside class="fs-side-info">
+                        <h3 data-i18n="fs.meta">Spesifikasi &amp; Detail</h3>
+                        <div class="fs-meta-list">
+                            <div class="fs-meta-row">
+                                <span class="fs-meta-key" data-i18n="fs.category">Kategori</span>
+                                <span class="fs-meta-val" id="fs-meta-cat">-</span>
+                            </div>
+                            <div class="fs-meta-row">
+                                <span class="fs-meta-key" data-i18n="fs.period">Periode</span>
+                                <span class="fs-meta-val" id="fs-meta-period">-</span>
+                            </div>
+                            <div class="fs-meta-row">
+                                <span class="fs-meta-key" data-i18n="fs.role">Peran</span>
+                                <span class="fs-meta-val" id="fs-meta-role">-</span>
+                            </div>
+                        </div>
+
+                        <h4 class="fs-stack-heading" data-i18n="fs.stack">Teknologi &amp; Instrumen</h4>
                         <div class="fs-stack" id="fs-stack"></div>
-                    </div>
+                    </aside>
                 </div>
 
-                <div class="fs-gallery" id="fs-gallery">
-                    <!-- Additional images will be injected here -->
+                <!-- Full Documentation Gallery Grid -->
+                <div class="fs-gallery-section" id="fs-gallery-section">
+                    <div class="fs-gallery-head">
+                        <h3 data-i18n="fs.gallery">Galeri Dokumentasi</h3>
+                        <span class="mono-hint" data-i18n="fs.galleryHint">Ketuk foto untuk memperbesar layar penuh</span>
+                    </div>
+                    <div class="fs-gallery" id="fs-gallery"></div>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- ═══════════════════════════════════════════════ -->
-    <!-- ═══ ADMIN PANEL ═══ -->
-    <!-- ═══════════════════════════════════════════════ -->
-    <div id="admin-overlay" class="admin-overlay">
+    <!-- ═══ FULLSCREEN PINCH / ZOOM LIGHTBOX ═══ -->
+    <div id="lightbox-overlay" class="lightbox-overlay" aria-hidden="true">
+        <div class="lightbox-topbar">
+            <span class="lightbox-counter" id="lightbox-counter">1 / 1</span>
+            <div class="lightbox-actions">
+                <button type="button" class="lightbox-btn" id="lightbox-zoom-btn" title="Toggle Zoom">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+                </button>
+                <button type="button" class="lightbox-btn" id="lightbox-close-btn" title="Close">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
+            </div>
+        </div>
+        <button type="button" class="lightbox-nav prev" id="lightbox-prev" aria-label="Previous">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+        <div class="lightbox-stage" id="lightbox-stage">
+            <img id="lightbox-img" src="" alt="Fullscreen Documentation">
+        </div>
+        <button type="button" class="lightbox-nav next" id="lightbox-next" aria-label="Next">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════════════════ -->
+    <!-- ═══ CREATOR ADMIN STUDIO (MOBILE & DESKTOP READY) ═══ -->
+    <!-- ═══════════════════════════════════════════════════════════════════ -->
+    <div id="admin-overlay" class="admin-overlay" aria-hidden="true">
         <div class="admin-panel">
             <div class="admin-header">
-                <h2>⚡ ADMIN PANEL</h2>
-                <button class="admin-close" id="admin-close">✕</button>
-            </div>
-            <div class="admin-body">
-                <!-- Login Screen -->
-                <div id="admin-login" class="admin-login">
-                    <div class="admin-login-icon">🔐</div>
-                    <h3>AUTHENTICATION</h3>
-                    <p>Masukkan password untuk mengakses Admin Panel</p>
-                    <input type="password" id="admin-password" class="admin-login-input" placeholder="Password">
-                    <br>
-                    <button id="admin-login-btn" class="admin-login-btn">UNLOCK</button>
-                    <div id="admin-login-error" class="admin-login-error">Password salah!</div>
+                <div class="admin-header-title">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+                    <h2>CREATOR ADMIN STUDIO</h2>
                 </div>
+                <button type="button" class="admin-close" id="admin-close" aria-label="Close Admin">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
+            </div>
+
+            <div class="admin-body">
+                <!-- Secure Login Screen -->
+                <div id="admin-login" class="admin-login">
+                    <div class="admin-lock-emblem">
+                        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                    </div>
+                    <h3>STUDIO AUTHENTICATION</h3>
+                    <p>Masukkan kunci akses untuk mengelola karya, kegiatan, foto dokumentasi, dan CV.</p>
+                    <input type="password" id="admin-password" class="admin-login-input" placeholder="••••••••••••" autocomplete="current-password">
+                    <button type="button" id="admin-login-btn" class="admin-login-btn">UNLOCK STUDIO</button>
+                    <div id="admin-login-error" class="admin-login-error">Kunci akses tidak valid.</div>
+                </div>
+
                 <!-- Dashboard -->
                 <div id="admin-dashboard" style="display:none;">
                     <div class="admin-tabs">
-                        <button class="admin-tab active" data-tab="projects">📁 Projects</button>
-                        <button class="admin-tab" data-tab="profile">👤 Profile</button>
-                        <button class="admin-tab" data-tab="cv">📄 CV</button>
-                        <button class="admin-tab" data-tab="data">💾 Data</button>
+                        <button type="button" class="admin-tab active" data-tab="projects">Karya &amp; Kegiatan</button>
+                        <button type="button" class="admin-tab" data-tab="profile">Foto Profil</button>
+                        <button type="button" class="admin-tab" data-tab="cv">Dual CV (ID/EN)</button>
+                        <button type="button" class="admin-tab" data-tab="data">Cloud &amp; Backup</button>
                     </div>
 
-                    <!-- Projects Tab -->
+                    <!-- Tab 1: Projects & Activities -->
                     <div id="tab-projects" class="admin-tab-content">
                         <div class="admin-actions-bar">
-                            <span class="admin-hint">Kelola project portofolio</span>
-                            <button class="admin-btn admin-btn-primary" id="admin-add-btn">+ Tambah Project</button>
+                            <div>
+                                <span class="admin-hint">Upload aplikasi, proyek klien, atau aktivitas terbaru kapan pun dari HP/Laptop.</span>
+                            </div>
+                            <button type="button" class="admin-btn admin-btn-primary" id="admin-add-btn">+ Tambah Karya / Kegiatan</button>
                         </div>
                         <div class="admin-project-list" id="admin-project-list"></div>
                     </div>
 
-                    <!-- Profile Tab -->
+                    <!-- Tab 2: Profile Photo -->
                     <div id="tab-profile" class="admin-tab-content" style="display:none;">
                         <div class="admin-profile-section">
-                            <h4 class="admin-section-title">Foto Profil</h4>
-                            <div class="admin-profile-preview" id="admin-profile-preview">
+                            <h4 class="admin-section-title">Foto Profil Eksekutif</h4>
+                            <div class="admin-profile-preview">
                                 <div class="admin-profile-image" id="admin-profile-upload">
-                                    <span class="profile-upload-hint">Klik untuk upload foto</span>
+                                    <span class="profile-upload-hint">Ketuk untuk pilih foto</span>
                                 </div>
                             </div>
                             <input type="file" id="profile-file-input" accept="image/*" style="display:none;">
-                            <div class="admin-profile-actions" id="admin-profile-actions">
-                                <button class="admin-btn" id="profile-change-btn">📷 Ganti Foto</button>
-                                <button class="admin-btn admin-btn-danger" id="profile-delete-btn">🗑️ Hapus Foto</button>
+                            <div class="admin-profile-actions">
+                                <button type="button" class="admin-btn" id="profile-change-btn">Ganti Foto</button>
+                                <button type="button" class="admin-btn admin-btn-danger" id="profile-delete-btn">Reset Default</button>
                             </div>
-                            <p class="admin-hint">Upload foto profil (JPG/PNG, max 2MB)</p>
+                            <p class="admin-hint">Otomatis dikompres ke format WebP tajam &amp; ringan.</p>
                         </div>
                     </div>
 
-                    <!-- CV Tab -->
+                    <!-- Tab 3: Dual CV (ID & EN) -->
                     <div id="tab-cv" class="admin-tab-content" style="display:none;">
-                        <div class="admin-cv-section">
-                            <h4 class="admin-section-title">Curriculum Vitae</h4>
-                            <div class="cv-current-info" id="cv-current-info">
-                                <div class="cv-empty-state">
-                                    <div class="cv-empty-icon">📄</div>
-                                    <p>Belum ada CV yang diupload</p>
+                        <div class="admin-cv-grid">
+                            <!-- CV Indonesia -->
+                            <div class="admin-cv-box">
+                                <h4 class="admin-section-title">CV Bahasa Indonesia (Mode ID)</h4>
+                                <div id="cv-info-id" class="cv-current-info"></div>
+                                <div class="cv-upload-zone" id="cv-zone-id">
+                                    <div class="upload-text">Unggah / Perbarui CV Indonesia (PDF)</div>
+                                    <div class="upload-hint">Maksimal 4 MB · Otomatis diunduh saat bahasa ID aktif</div>
+                                    <input type="file" id="cv-input-id" accept=".pdf" style="display:none;">
                                 </div>
                             </div>
-                            <div class="cv-upload-zone" id="cv-upload-zone">
-                                <div class="upload-icon">📎</div>
-                                <div class="upload-text">Drag & drop atau klik untuk upload CV</div>
-                                <div class="upload-hint">PDF — Max 5MB</div>
-                                <input type="file" id="cv-file-input" accept=".pdf" style="display:none;">
+
+                            <!-- CV English -->
+                            <div class="admin-cv-box">
+                                <h4 class="admin-section-title">CV English Version (Mode EN)</h4>
+                                <div id="cv-info-en" class="cv-current-info"></div>
+                                <div class="cv-upload-zone" id="cv-zone-en">
+                                    <div class="upload-text">Upload / Update English CV (PDF)</div>
+                                    <div class="upload-hint">Max 4 MB · Auto-selected when visitor switches to EN</div>
+                                    <input type="file" id="cv-input-en" accept=".pdf" style="display:none;">
+                                </div>
                             </div>
                         </div>
                     </div>
 
-                    <!-- Export/Import Tab -->
+                    <!-- Tab 4: Cloud Status & Backup -->
                     <div id="tab-data" class="admin-tab-content" style="display:none;">
                         <div class="admin-data-section">
                             <div class="data-block">
-                                <h4 class="admin-section-title">Export Data</h4>
-                                <p class="admin-hint">Download semua data project sebagai JSON file.</p>
-                                <button class="admin-btn" id="admin-export-btn">📦 Export JSON</button>
-                            </div>
-                            <hr class="admin-divider">
-                            <div class="data-block">
-                                <h4 class="admin-section-title">Import Data</h4>
-                                <p class="admin-hint">Import data project dari JSON file.</p>
-                                <button class="admin-btn" id="admin-import-btn">📥 Import JSON</button>
-                                <input type="file" id="import-file-input" accept=".json" style="display:none;">
-                            </div>
-                            <hr class="admin-divider">
-                            <div class="data-block">
-                                <h4 class="admin-section-title">Firebase Status</h4>
+                                <h4 class="admin-section-title">Status Infrastruktur Cloud</h4>
                                 <div class="firebase-status" id="firebase-status">
                                     <span class="status-dot status-checking"></span>
-                                    <span>Checking connection...</span>
+                                    <span>Memeriksa koneksi database...</span>
                                 </div>
+                                <p class="admin-hint" style="margin-top:0.6rem;">Arsitektur v4 aktif: setiap foto dokumentasi disimpan sebagai dokumen WebP terpisah (bebas batas 1 MB &amp; dimuat secara lazy-load).</p>
+                            </div>
+                            <hr class="admin-divider">
+                            <div class="data-block">
+                                <h4 class="admin-section-title">Cadangkan Seluruh Data (JSON)</h4>
+                                <p class="admin-hint">Unduh salinan lengkap seluruh karya, terjemahan, dan foto dokumentasi.</p>
+                                <button type="button" class="admin-btn" id="admin-export-btn">Unduh Backup JSON</button>
+                            </div>
+                            <hr class="admin-divider">
+                            <div class="data-block">
+                                <h4 class="admin-section-title">Pulihkan dari Backup (JSON)</h4>
+                                <p class="admin-hint">Impor file JSON cadangan dan sinkronkan langsung ke Cloud.</p>
+                                <button type="button" class="admin-btn" id="admin-import-btn">Pilih File JSON</button>
+                                <input type="file" id="import-file-input" accept=".json" style="display:none;">
                             </div>
                         </div>
                     </div>
@@ -584,72 +855,113 @@
         </div>
     </div>
 
-    <!-- ═══════════════════════════════════════════════ -->
-    <!-- ═══ PROJECT FORM MODAL ═══ -->
-    <!-- ═══════════════════════════════════════════════ -->
-    <div id="admin-form-overlay" class="admin-form-overlay">
+    <!-- ═══════════════════════════════════════════════════════════════════ -->
+    <!-- ═══ ADD / EDIT WORK & ACTIVITY MODAL ═══ -->
+    <!-- ═══════════════════════════════════════════════════════════════════ -->
+    <div id="admin-form-overlay" class="admin-form-overlay" aria-hidden="true">
         <div class="admin-form-panel">
             <div class="admin-form-header">
-                <h3 id="admin-form-title">Tambah Project</h3>
-                <button class="admin-close" id="admin-form-close">✕</button>
+                <h3 id="admin-form-title">Tambah Karya / Kegiatan</h3>
+                <button type="button" class="admin-close" id="admin-form-close" aria-label="Close Form">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
             </div>
             <div class="admin-form-body">
                 <form id="admin-form">
                     <input type="hidden" id="form-project-id">
+
                     <div class="admin-field">
-                        <label>Nama Aplikasi *</label>
-                        <input type="text" id="form-title" placeholder="Nama project" required>
+                        <label for="form-title">Judul Aplikasi / Proyek / Kegiatan *</label>
+                        <input type="text" id="form-title" placeholder="Contoh: Sistem Monitoring AI / Kegiatan Workshop..." required>
                     </div>
+
                     <div class="admin-field-row">
                         <div class="admin-field">
-                            <label>Status</label>
-                            <select id="form-status">
-                                <option value="LIVE">🟢 LIVE</option>
-                                <option value="DEV">🟡 IN DEVELOPMENT</option>
-                                <option value="ARCHIVED">⚪ ARCHIVED</option>
+                            <label for="form-category">Kategori Entri</label>
+                            <select id="form-category">
+                                <option value="app">Aplikasi &amp; Sistem</option>
+                                <option value="work">Pekerjaan &amp; Klien</option>
+                                <option value="activity">Kegiatan &amp; Riset</option>
                             </select>
                         </div>
                         <div class="admin-field">
-                            <label>Tech Stack</label>
-                            <input type="text" id="form-stack" placeholder="e.g. PHP · MySQL">
+                            <label for="form-status">Status</label>
+                            <select id="form-status">
+                                <option value="LIVE">LIVE · Aktif</option>
+                                <option value="ONGOING">ONGOING · Sedang Dikerjakan</option>
+                                <option value="COMPLETED">COMPLETED · Selesai</option>
+                                <option value="ARCHIVED">ARCHIVED · Arsip</option>
+                            </select>
                         </div>
                     </div>
-                    <div class="admin-field">
-                        <label>Tags (comma separated)</label>
-                        <input type="text" id="form-tags" placeholder="e.g. Music, Python, AI">
-                    </div>
-                    <div class="admin-field">
-                        <label>Penjelasan Aplikasi</label>
-                        <textarea id="form-description" placeholder="Deskripsi lengkap project..." rows="4"></textarea>
-                    </div>
+
                     <div class="admin-field-row">
                         <div class="admin-field">
-                            <label>Link Aplikasi (Live Demo)</label>
+                            <label for="form-period">Periode / Tanggal</label>
+                            <input type="text" id="form-period" placeholder="Contoh: Des 2026 / 2025 — Aktif">
+                        </div>
+                        <div class="admin-field">
+                            <label for="form-role">Peran Anda</label>
+                            <input type="text" id="form-role" placeholder="Contoh: Full-Stack Developer / Lead">
+                        </div>
+                    </div>
+
+                    <div class="admin-field-row">
+                        <div class="admin-field">
+                            <label for="form-stack">Teknologi / Instrumen (pisahkan koma atau titik)</label>
+                            <input type="text" id="form-stack" placeholder="Contoh: Python, Next.js, MySQL">
+                        </div>
+                        <div class="admin-field">
+                            <label for="form-tags">Tag Topik (pisahkan koma)</label>
+                            <input type="text" id="form-tags" placeholder="Contoh: AI, Government, SaaS">
+                        </div>
+                    </div>
+
+                    <!-- Bilingual Descriptions with 1-Click Auto-Translate -->
+                    <div class="admin-field">
+                        <div class="field-label-flex">
+                            <label for="form-description">Cerita / Penjelasan (Bahasa Indonesia) *</label>
+                            <button type="button" class="auto-translate-btn" id="btn-auto-translate">
+                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/></svg>
+                                <span>Auto-Translate ke Inggris</span>
+                            </button>
+                        </div>
+                        <textarea id="form-description" rows="4" placeholder="Jelaskan latar belakang, fitur utama, atau aktivitas yang Anda kerjakan..."></textarea>
+                    </div>
+
+                    <div class="admin-field">
+                        <label for="form-description-en">English Description <span class="label-hint">(Otomatis tampil saat pengunjung pilih bahasa EN)</span></label>
+                        <textarea id="form-description-en" rows="4" placeholder="Klik 'Auto-Translate ke Inggris' di atas atau ketik manual versi Bahasa Inggris..."></textarea>
+                    </div>
+
+                    <div class="admin-field-row">
+                        <div class="admin-field">
+                            <label for="form-live-url">Link Live / Dokumentasi Eksternal <span class="label-hint">(Opsional)</span></label>
                             <input type="url" id="form-live-url" placeholder="https://...">
                         </div>
                         <div class="admin-field">
-                            <label>GitHub URL</label>
+                            <label for="form-github-url">Link GitHub / Referensi <span class="label-hint">(Opsional)</span></label>
                             <input type="url" id="form-github-url" placeholder="https://github.com/...">
                         </div>
                     </div>
-                    <!-- Main Screenshot -->
+
+                    <!-- Main Cover Image -->
                     <div class="admin-field">
-                        <label>Screenshot Utama</label>
+                        <label>Gambar Sampul Utama (Cover)</label>
                         <div class="image-upload-zone" id="project-image-zone">
-                            <div class="upload-icon">📷</div>
-                            <div class="upload-text">Drag & drop atau klik untuk upload</div>
-                            <div class="upload-hint">JPG, PNG, WebP — Max 2MB</div>
+                            <div class="upload-text">Ketuk atau tarik gambar sampul ke sini</div>
+                            <div class="upload-hint">JPG, PNG, WebP · Otomatis dikonversi ke WebP tajam</div>
                             <input type="file" id="project-image-input" accept="image/*">
                         </div>
                         <div class="image-preview" id="project-image-preview" style="display:none;"></div>
                     </div>
-                    <!-- Multi-image Documentation -->
+
+                    <!-- Multi-Image Documentation -->
                     <div class="admin-field">
-                        <label>Foto Dokumentasi <span class="label-hint">(Max 10 foto)</span></label>
+                        <label>Galeri Foto Dokumentasi <span class="label-hint">(Hingga 20 foto · Bebas batas 1MB)</span></label>
                         <div class="multi-image-upload-zone" id="multi-image-zone">
-                            <div class="upload-icon">🖼️</div>
-                            <div class="upload-text">Drag & drop atau klik untuk upload foto dokumentasi</div>
-                            <div class="upload-hint">JPG, PNG, WebP — Max 2MB per foto</div>
+                            <div class="upload-text">Ketuk atau tarik banyak foto dokumentasi sekaligus</div>
+                            <div class="upload-hint" id="multi-image-hint">0/20 foto · Mendukung screenshot vertikal HP &amp; layar lebar</div>
                             <input type="file" id="multi-image-input" accept="image/*" multiple>
                         </div>
                         <div class="multi-image-preview" id="multi-image-preview"></div>
@@ -657,33 +969,25 @@
                 </form>
             </div>
             <div class="admin-form-footer">
-                <button class="admin-btn" id="admin-form-cancel">Batal</button>
-                <button class="admin-btn admin-btn-primary" id="admin-form-save">💾 Simpan</button>
+                <button type="button" class="admin-btn" id="admin-form-cancel">Batal</button>
+                <button type="button" class="admin-btn admin-btn-primary" id="admin-form-save">Simpan ke Cloud</button>
             </div>
         </div>
     </div>
 
     <!-- ═══ SCRIPTS ═══ -->
-    <!-- Firebase SDK (compat — Firestore only, no Storage needed) -->
     <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-    <!-- EmailJS SDK -->
     <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
-    <!-- App Scripts -->
     <script src="js/firebase-config.js"></script>
+    <script src="js/i18n.js"></script>
     <script src="js/data.js"></script>
     <script src="js/app.js"></script>
     <script src="js/admin.js"></script>
     <script>
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
-                navigator.serviceWorker.register('service-worker.js')
-                    .then(registration => {
-                        console.log('ServiceWorker registration successful with scope: ', registration.scope);
-                    })
-                    .catch(error => {
-                        console.log('ServiceWorker registration failed: ', error);
-                    });
+                navigator.serviceWorker.register('service-worker.js').catch(() => {});
             });
         }
     </script>
