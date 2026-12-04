@@ -122,11 +122,11 @@ const UI_DICTIONARY = {
         'journey.title': 'Perjalanan',
         'journey.subtitle': 'Setiap langkah membentuk siapa saya hari ini.',
 
-        'exp.1.date': '2025 - 2026',
+        'exp.1.date': '2025 - Sekarang',
         'exp.1.title': 'Mentor & Edukator Saham',
         'exp.1.company': 'ANTHROPIC STOCK',
         'exp.1.loc': 'Deli Serdang, Sumatera Utara',
-        'exp.1.desc': '"Mendirikan sekaligus merancang sistem edukasi pasar saham Anthropic Stock dari nol. Melalui kurikulum analisis pasar yang terstruktur dan pendampingan praktis langsung, saya berhasil membimbing 200 murid hingga tahun 2026 agar lebih percaya diri, disiplin, dan mandiri dalam membaca peluang saham."',
+        'exp.1.desc': '"Mendirikan sekaligus merancang sistem edukasi pasar saham Anthropic Stock dari nol. Hingga saat ini, saya masih aktif menjadi mentor dan edukator dengan membimbing 200 murid melalui kurikulum analisis pasar terstruktur serta pendampingan praktis langsung agar lebih percaya diri, disiplin, dan mandiri dalam membaca peluang saham."',
 
         'exp.2.date': '2021 - Present',
         'exp.2.title': 'Owner & SIPLAH Vendor',
@@ -266,11 +266,11 @@ const UI_DICTIONARY = {
         'journey.title': 'Journey',
         'journey.subtitle': 'Every step shaped who I am today.',
 
-        'exp.1.date': '2025 - 2026',
+        'exp.1.date': '2025 - Present',
         'exp.1.title': 'Stock Market Mentor & Educator',
         'exp.1.company': 'ANTHROPIC STOCK',
         'exp.1.loc': 'Deli Serdang, North Sumatra',
-        'exp.1.desc': '"Founded and built the Anthropic Stock trading education system from scratch. Through structured market-analysis curricula and hands-on mentorship, I guided 200 students through 2026 to read market opportunities with greater confidence, discipline, and independence."',
+        'exp.1.desc': '"Founded and built the Anthropic Stock trading education system from scratch. To date, I remain actively working as a mentor and educator guiding 200 students through a structured market-analysis curriculum and hands-on mentorship to become more confident, disciplined, and independent in reading market opportunities."',
 
         'exp.2.date': '2021 - Present',
         'exp.2.title': 'Owner & SIPLAH Vendor',

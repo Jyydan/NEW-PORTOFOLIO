@@ -20,7 +20,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+JP:wght@500;700&family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Stack+Sans+Notch:wght@500;600;700&display=swap" rel="stylesheet">
 
-    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/style.css?v=4.9">
     <link rel="manifest" href="manifest.json">
     <link rel="apple-touch-icon" href="images/icon-192.png">
     <link rel="icon" type="image/png" href="images/icon-192.png">
@@ -476,7 +476,7 @@
                     <article class="chronicle-entry reveal">
                         <div class="chronicle-era">
                             <span class="era-num">01</span>
-                            <span class="era-date-plate" data-i18n="exp.1.date">2025 - 2026</span>
+                            <span class="era-date-plate" data-i18n="exp.1.date">2025 - Sekarang</span>
                         </div>
                         <div class="chronicle-spine" aria-hidden="true">
                             <span class="chronicle-diamond"></span>
@@ -493,7 +493,7 @@
                             </div>
                             <h3 class="chronicle-role" data-i18n="exp.1.title">Mentor &amp; Edukator Saham</h3>
                             <blockquote class="chronicle-quote" data-i18n="exp.1.desc">
-                                "Mendirikan sekaligus merancang sistem edukasi pasar saham Anthropic Stock dari nol. Melalui kurikulum analisis pasar yang terstruktur dan pendampingan praktis langsung, saya berhasil membimbing 200 murid hingga tahun 2026 agar lebih percaya diri, disiplin, dan mandiri dalam membaca peluang saham."
+                                "Mendirikan sekaligus merancang sistem edukasi pasar saham Anthropic Stock dari nol. Hingga saat ini, saya masih aktif menjadi mentor dan edukator dengan membimbing 200 murid melalui kurikulum analisis pasar terstruktur serta pendampingan praktis langsung agar lebih percaya diri, disiplin, dan mandiri dalam membaca peluang saham."
                             </blockquote>
                         </div>
                     </article>
@@ -1116,16 +1116,16 @@
     </div>
 
     <!-- ═══ SCRIPTS (Non-Blocking Local Boot · Cloud SDK Loaded After Paint) ═══ -->
-    <script defer src="js/firebase-config.js"></script>
-    <script defer src="js/i18n.js"></script>
-    <script defer src="js/data.js"></script>
-    <script defer src="js/app.js"></script>
-    <script defer src="js/admin.js"></script>
+    <script defer src="js/firebase-config.js?v=4.9"></script>
+    <script defer src="js/i18n.js?v=4.9"></script>
+    <script defer src="js/data.js?v=4.9"></script>
+    <script defer src="js/app.js?v=4.9"></script>
+    <script defer src="js/admin.js?v=4.9"></script>
     <script>
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
                 setTimeout(() => {
-                    navigator.serviceWorker.register('service-worker.js').catch(() => {});
+                    navigator.serviceWorker.register('service-worker.js?v=4.9').then(reg => reg.update()).catch(() => {});
                 }, 2500);
             });
         }

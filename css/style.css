@@ -1374,6 +1374,13 @@ strong { color: var(--text); font-weight: 600; }
     font-size: 0.95rem;
     line-height: 1.72;
     margin-bottom: 1.5rem;
+    display: block;
+    -webkit-line-clamp: unset;
+    line-clamp: unset;
+    -webkit-box-orient: initial;
+    overflow: visible;
+    max-height: none;
+    white-space: normal;
 }
 
 .work-teaser-footer {
@@ -3152,7 +3159,17 @@ strong { color: var(--text); font-weight: 600; }
     .work-teaser-top { gap: 1rem; margin-bottom: 1rem; }
     .work-logo-emblem { width: 4.9rem; height: 4.9rem; border-radius: 0.95rem; }
     .work-teaser-title { font-size: 1.28rem; }
-    .work-teaser-desc { font-size: 0.88rem; margin-bottom: 1.1rem; }
+    .work-teaser-desc {
+        font-size: 0.88rem;
+        margin-bottom: 1.1rem;
+        display: block;
+        -webkit-line-clamp: unset;
+        line-clamp: unset;
+        -webkit-box-orient: initial;
+        overflow: visible;
+        max-height: none;
+        white-space: normal;
+    }
     .work-teaser-footer { flex-wrap: wrap; gap: 0.75rem; }
     .work-teaser-cta { width: 100%; justify-content: space-between; }
     .teaser-open-pill { flex: 1; justify-content: center; padding: 0.62rem 1rem; }
