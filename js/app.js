@@ -707,7 +707,7 @@ mobileOverlay?.addEventListener('click', closeMenu);
         clearTimeout(resetTimer);
         if (taps >= 5) {
             taps = 0;
-            window.adminPanel?.open();
+            window.openAdminGate?.();
         } else {
             resetTimer = setTimeout(() => { taps = 0; }, 2200);
         }
@@ -847,8 +847,6 @@ window.renderProjects = function(forceRender = false) {
         items.forEach((p, idx) => {
             const num = String(idx + 1).padStart(2, '0');
             const statusClass = (p.status || 'LIVE').toLowerCase();
-            const stackItems = splitTechStack(p.stack).slice(0, 3)
-                .map(s => `<span class="tech-chip"><i class="kc-led"></i>${escapeHtml(s)}</span>`).join('');
 
             const logoInner = p.image
                 ? `<img src="${p.image}" alt="${escapeHtml(p.title)}" class="work-logo-img" loading="lazy" decoding="async">`
@@ -886,7 +884,6 @@ window.renderProjects = function(forceRender = false) {
                 <p class="work-teaser-desc">${escapeHtml(p.resolvedDescription)}</p>
 
                 <div class="work-teaser-footer">
-                    <div class="work-teaser-chips">${stackItems}</div>
                     <div class="work-teaser-cta">
                         ${liveQuickBtn}
                         <span class="teaser-open-pill">
@@ -1235,7 +1232,7 @@ function initContactForm() {
         const message = document.getElementById('contact-message').value.trim();
 
         try {
-            const hasEmailJS = typeof ensureEmailJS === 'function' ? ensureEmailJS() : emailjsReady;
+            const hasEmailJS = typeof ensureEmailJS === 'function' ? await ensureEmailJS() : emailjsReady;
             if (hasEmailJS) {
                 await emailjs.send(EMAILJS_CONFIG.serviceId, EMAILJS_CONFIG.templateId, {
                     from_name: name,
@@ -1295,14 +1292,14 @@ document.addEventListener('DOMContentLoaded', async () => {
     initContactForm();
     setupInteractiveEnhancements();
 
-    window.renderProfileImage();
-    window.renderProjects();
-    scrambleElementText(document.getElementById('hero-display-name'), 'JAYYID JIDDAN', 36);
-
     await DataManager.init(() => {
         window.renderProfileImage();
         window.renderProjects();
     });
     window.renderProfileImage();
     window.renderProjects();
+
+    requestAnimationFrame(() => {
+        scrambleElementText(document.getElementById('hero-display-name'), 'JAYYID JIDDAN', 36);
+    });
 });

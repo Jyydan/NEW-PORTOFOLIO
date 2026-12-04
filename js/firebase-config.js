@@ -37,26 +37,75 @@ const EMAILJS_CONFIG = {
     publicKey: 'TEGwiH6g9sSukEBtM'
 };
 
-// ═══ Initialize Firebase (Firestore only — no Storage needed) ═══
+// ═══ Non-Blocking On-Demand Cloud SDK Loaders ═══
 let db = null;
 let firebaseReady = false;
+let _firebaseLoadPromise = null;
+let emailjsReady = false;
+let _emailjsLoadPromise = null;
 
-try {
-    if (typeof firebase !== 'undefined' && FIREBASE_CONFIG.apiKey !== 'YOUR_API_KEY') {
-        firebase.initializeApp(FIREBASE_CONFIG);
-        db = firebase.firestore();
-        firebaseReady = true;
-        console.log('🔥 Firebase Firestore connected');
-    } else {
-        console.warn('⚠️ Firebase not configured — using localStorage fallback');
-    }
-} catch (e) {
-    console.error('Firebase init error:', e);
+function _loadExternalScript(src) {
+    return new Promise((resolve, reject) => {
+        const existing = document.querySelector(`script[src="${src}"]`);
+        if (existing) {
+            if (existing.dataset.loaded === '1') return resolve();
+            existing.addEventListener('load', () => resolve(), { once: true });
+            existing.addEventListener('error', reject, { once: true });
+            return;
+        }
+        const s = document.createElement('script');
+        s.src = src;
+        s.async = true;
+        s.onload = () => {
+            s.dataset.loaded = '1';
+            resolve();
+        };
+        s.onerror = reject;
+        document.head.appendChild(s);
+    });
 }
 
-// ═══ Initialize EmailJS (Safe Lazy-Init Compatible with Async Script) ═══
-let emailjsReady = false;
-function ensureEmailJS() {
+function _initFirebaseInstance() {
+    if (firebaseReady && db) return true;
+    try {
+        if (typeof firebase !== 'undefined' && FIREBASE_CONFIG.apiKey !== 'YOUR_API_KEY') {
+            if (!firebase.apps || !firebase.apps.length) {
+                firebase.initializeApp(FIREBASE_CONFIG);
+            }
+            db = firebase.firestore();
+            firebaseReady = true;
+            return true;
+        }
+    } catch (e) {
+        console.error('Firebase init error:', e);
+    }
+    return false;
+}
+
+window.ensureFirebaseSDK = function() {
+    if (firebaseReady && db) return Promise.resolve(true);
+    if (_firebaseLoadPromise) return _firebaseLoadPromise;
+
+    _firebaseLoadPromise = (async () => {
+        try {
+            if (typeof firebase === 'undefined') {
+                await _loadExternalScript('https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js');
+            }
+            if (!firebase?.firestore) {
+                await _loadExternalScript('https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js');
+            }
+            return _initFirebaseInstance();
+        } catch (e) {
+            console.warn('Firebase SDK background load warning:', e);
+            _firebaseLoadPromise = null;
+            return false;
+        }
+    })();
+
+    return _firebaseLoadPromise;
+};
+
+function _initEmailJSInstance() {
     if (emailjsReady) return true;
     try {
         if (typeof emailjs !== 'undefined' && EMAILJS_CONFIG.publicKey !== 'YOUR_PUBLIC_KEY') {
@@ -69,4 +118,23 @@ function ensureEmailJS() {
     }
     return false;
 }
-ensureEmailJS();
+
+async function ensureEmailJS() {
+    if (_initEmailJSInstance()) return true;
+    if (_emailjsLoadPromise) return _emailjsLoadPromise;
+
+    _emailjsLoadPromise = (async () => {
+        try {
+            await _loadExternalScript('https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js');
+            return _initEmailJSInstance();
+        } catch (e) {
+            _emailjsLoadPromise = null;
+            return false;
+        }
+    })();
+
+    return _emailjsLoadPromise;
+}
+
+_initFirebaseInstance();
+_initEmailJSInstance();

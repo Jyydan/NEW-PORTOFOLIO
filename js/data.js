@@ -196,54 +196,90 @@ const DataManager = {
     _settingsCache: {},
     _initialized: false,
 
-    // Fast bootstrap from IndexedDB first, then live sync with Firestore
+    // Fast non-blocking bootstrap from IndexedDB / instant defaults first, then idle cloud sync
     async init(onCloudSync) {
         if (this._initialized) return;
 
-        // 1. Try instant local IndexedDB cache first (0ms perceived load on repeat visits)
+        // 1. Read local IndexedDB cache immediately (~3ms, 0 network block!)
         const cachedProjects = await IDBCache.get('projects_list');
         const cachedSettings = await IDBCache.get('settings_profile');
 
         if (cachedSettings) this._settingsCache = cachedSettings;
         if (Array.isArray(cachedProjects) && cachedProjects.length > 0) {
             this._projectsCache = this._mergeAllProjects(cachedProjects);
-            this._initialized = true;
-            // Sync fresh data from Firestore in the background
-            this._syncFromCloud().then((updated) => {
-                if (updated && typeof onCloudSync === 'function') onCloudSync();
-            });
-            return;
+        } else {
+            this._projectsCache = this._mergeAllProjects([]);
         }
-
-        // 2. First-time visit: fetch lightweight metadata from Firestore (NO gallery blobs, NO CV chunks!)
-        await this._syncFromCloud();
         this._initialized = true;
+
+        // 2. Defer Firebase SDK download + Firestore sync until after initial boot paint & hero settle
+        const runCloudSync = async () => {
+            const updated = await this._syncFromCloud();
+            if (updated && typeof onCloudSync === 'function') onCloudSync();
+        };
+
+        setTimeout(() => {
+            if ('requestIdleCallback' in window) {
+                requestIdleCallback(() => runCloudSync(), { timeout: 1500 });
+            } else {
+                runCloudSync();
+            }
+        }, 700);
+    },
+
+    _decodeFirestoreValue(v) {
+        if (!v || typeof v !== 'object') return null;
+        if ('stringValue' in v) return v.stringValue;
+        if ('booleanValue' in v) return v.booleanValue;
+        if ('integerValue' in v) return Number(v.integerValue);
+        if ('doubleValue' in v) return Number(v.doubleValue);
+        if ('nullValue' in v) return null;
+        if ('timestampValue' in v) return v.timestampValue;
+        if ('arrayValue' in v) return (v.arrayValue.values || []).map(item => this._decodeFirestoreValue(item));
+        if ('mapValue' in v) return this._decodeFirestoreFields(v.mapValue.fields || {});
+        return null;
+    },
+
+    _decodeFirestoreFields(fields = {}) {
+        const out = {};
+        for (const [k, v] of Object.entries(fields)) {
+            out[k] = this._decodeFirestoreValue(v);
+        }
+        return out;
     },
 
     async _syncFromCloud() {
-        if (!firebaseReady || !db) {
-            if (!this._projectsCache.length) {
-                this._projectsCache = this._mergeAllProjects([]);
-            }
-            return false;
-        }
-
         try {
-            const [profileDoc, projectsSnap] = await Promise.all([
-                db.collection('settings').doc('profile').get().catch(() => null),
-                db.collection('projects').get().catch(() => null)
+            const base = 'https://firestore.googleapis.com/v1/projects/portofolio-jayyid-jiddan/databases/(default)/documents';
+            const [profileRes, projectsRes] = await Promise.all([
+                fetch(`${base}/settings/profile`).then(r => r.ok ? r.json() : null).catch(() => null),
+                fetch(`${base}/projects?pageSize=100`).then(r => r.ok ? r.json() : null).catch(() => null)
             ]);
 
-            if (profileDoc && profileDoc.exists) {
-                this._settingsCache = { ...this._settingsCache, ...profileDoc.data() };
-                await IDBCache.set('settings_profile', this._settingsCache);
+            let dirty = false;
+            if (profileRes && profileRes.fields) {
+                const cloudSettings = this._decodeFirestoreFields(profileRes.fields);
+                if ((cloudSettings.profileImage || '') !== (this._settingsCache.profileImage || '')) dirty = true;
+                this._settingsCache = { ...this._settingsCache, ...cloudSettings };
+                const saveProfile = () => IDBCache.set('settings_profile', this._settingsCache);
+                if ('requestIdleCallback' in window) requestIdleCallback(saveProfile, { timeout: 1500 });
+                else setTimeout(saveProfile, 50);
             }
 
-            if (projectsSnap && !projectsSnap.empty) {
-                const fbProjects = projectsSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+            if (projectsRes && Array.isArray(projectsRes.documents) && projectsRes.documents.length) {
+                const fbProjects = projectsRes.documents.map(d => ({
+                    id: d.name.split('/').pop(),
+                    ...this._decodeFirestoreFields(d.fields || {})
+                }));
+                const prevSig = this._projectsCache.map(p => `${p.id}:${p.updatedAt || ''}:${p.order || ''}:${p.image ? p.image.length : 0}`).join('|');
                 this._projectsCache = this._mergeAllProjects(fbProjects);
-                await IDBCache.set('projects_list', fbProjects);
-                return true;
+                const nextSig = this._projectsCache.map(p => `${p.id}:${p.updatedAt || ''}:${p.order || ''}:${p.image ? p.image.length : 0}`).join('|');
+                if (prevSig !== nextSig) dirty = true;
+
+                const saveList = () => IDBCache.set('projects_list', fbProjects);
+                if ('requestIdleCallback' in window) requestIdleCallback(saveList, { timeout: 1500 });
+                else setTimeout(saveList, 50);
+                return dirty;
             } else if (!this._projectsCache.length) {
                 this._projectsCache = this._mergeAllProjects([]);
             }
@@ -326,6 +362,9 @@ const DataManager = {
             }
         }
 
+        if (!firebaseReady || !db) {
+            await window.ensureFirebaseSDK?.();
+        }
         if (!firebaseReady || !db) return [];
 
         let images = [];
@@ -550,6 +589,9 @@ const DataManager = {
 
         if (meta.data) return { data: meta.data, filename: meta.filename || 'CV_Jayyid_Jiddan.pdf' };
 
+        if (!firebaseReady || !db) {
+            await window.ensureFirebaseSDK?.();
+        }
         if (firebaseReady && db) {
             const colName = meta.slot === 'en' ? 'cv_chunks_en' : (this._settingsCache.cv_id ? 'cv_chunks_id' : 'cv_chunks');
             let snap = await db.collection(colName).orderBy('index').get();

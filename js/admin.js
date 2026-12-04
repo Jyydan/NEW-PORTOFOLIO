@@ -300,6 +300,9 @@ class AdminPanel {
         document.body.style.overflow = 'hidden';
         window.__setAmbientPaused?.(true);
         this.syncAuthUI();
+        if (typeof window.ensureFirebaseSDK === 'function' && !firebaseReady) {
+            window.ensureFirebaseSDK().then(() => this.updateFirebaseStatus()).catch(() => {});
+        }
     }
 
     close() {
@@ -849,6 +852,33 @@ class AdminPanel {
     }
 }
 
+window.ensureAdminPanel = function() {
+    if (!window.adminPanel) {
+        window.adminPanel = new AdminPanel();
+    }
+    return window.adminPanel;
+};
+
+window.openAdminGate = function() {
+    window.ensureAdminPanel()?.open();
+};
+
 window.addEventListener('DOMContentLoaded', () => {
-    window.adminPanel = new AdminPanel();
+    if (window.location.hash.toLowerCase() === '#admin') {
+        window.openAdminGate();
+        return;
+    }
+    window.addEventListener('keydown', (e) => {
+        if (window.adminPanel) return;
+        if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'a') {
+            e.preventDefault();
+            window.openAdminGate();
+        }
+    });
+    window.addEventListener('hashchange', () => {
+        if (window.adminPanel) return;
+        if (window.location.hash.toLowerCase() === '#admin') {
+            window.openAdminGate();
+        }
+    });
 });

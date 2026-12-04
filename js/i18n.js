@@ -122,23 +122,29 @@ const UI_DICTIONARY = {
         'journey.title': 'Perjalanan',
         'journey.subtitle': 'Setiap langkah membentuk siapa saya hari ini.',
 
-        'exp.1.date': '2021 - Present',
-        'exp.1.title': 'Owner & SIPLAH Vendor',
-        'exp.1.company': 'UMIJIDDAN ELEKTRONIK',
+        'exp.1.date': '2025 - 2026',
+        'exp.1.title': 'Mentor & Edukator Saham',
+        'exp.1.company': 'ANTHROPIC STOCK',
         'exp.1.loc': 'Deli Serdang, Sumatera Utara',
-        'exp.1.desc': '"Mendirikan dan mengelola vendor SIPLAH di bidang elektronik. Membuktikan jiwa entrepreneurship sejak awal kuliah."',
+        'exp.1.desc': '"Mendirikan sekaligus merancang sistem edukasi pasar saham Anthropic Stock dari nol. Melalui kurikulum analisis pasar yang terstruktur dan pendampingan praktis langsung, saya berhasil membimbing 200 murid hingga tahun 2026 agar lebih percaya diri, disiplin, dan mandiri dalam membaca peluang saham."',
 
-        'exp.2.date': 'Nov - Dec 2023',
-        'exp.2.title': 'Software Testing Intern',
-        'exp.2.company': 'PT. SOCFIN INDONESIA',
-        'exp.2.loc': 'Kota Medan, Sumatera Utara',
-        'exp.2.desc': '"Testing aplikasi internal perusahaan, identifikasi bug & error, koordinasi dengan tim developer untuk optimalisasi sistem."',
+        'exp.2.date': '2021 - Present',
+        'exp.2.title': 'Owner & SIPLAH Vendor',
+        'exp.2.company': 'UMIJIDDAN ELEKTRONIK',
+        'exp.2.loc': 'Deli Serdang, Sumatera Utara',
+        'exp.2.desc': '"Mendirikan dan mengelola vendor SIPLAH di bidang elektronik. Membuktikan jiwa entrepreneurship sejak awal kuliah."',
 
-        'exp.3.date': 'Dec 2021 - Nov 2022',
-        'exp.3.title': 'Programming Instructor',
-        'exp.3.company': 'HAXORS',
-        'exp.3.loc': 'UIN Sumatera Utara',
-        'exp.3.desc': '"Mengajar pemrograman, mendiskusikan pengembangan web & app, serta berkolaborasi dalam debugging dan problem solving."',
+        'exp.3.date': 'Nov - Dec 2023',
+        'exp.3.title': 'Software Testing Intern',
+        'exp.3.company': 'PT. SOCFIN INDONESIA',
+        'exp.3.loc': 'Kota Medan, Sumatera Utara',
+        'exp.3.desc': '"Testing aplikasi internal perusahaan, identifikasi bug & error, koordinasi dengan tim developer untuk optimalisasi sistem."',
+
+        'exp.4.date': 'Dec 2021 - Nov 2022',
+        'exp.4.title': 'Programming Instructor',
+        'exp.4.company': 'HAXORS',
+        'exp.4.loc': 'UIN Sumatera Utara',
+        'exp.4.desc': '"Mengajar pemrograman, mendiskusikan pengembangan web & app, serta berkolaborasi dalam debugging dan problem solving."',
 
         'edu.index': 'ACADEMIC // EDUCATION',
         'edu.title': 'Education',
@@ -260,23 +266,29 @@ const UI_DICTIONARY = {
         'journey.title': 'Journey',
         'journey.subtitle': 'Every step shaped who I am today.',
 
-        'exp.1.date': '2021 - Present',
-        'exp.1.title': 'Owner & SIPLAH Vendor',
-        'exp.1.company': 'UMIJIDDAN ELEKTRONIK',
+        'exp.1.date': '2025 - 2026',
+        'exp.1.title': 'Stock Market Mentor & Educator',
+        'exp.1.company': 'ANTHROPIC STOCK',
         'exp.1.loc': 'Deli Serdang, North Sumatra',
-        'exp.1.desc': '"Founded and managed an electronics SIPLAH vendor. Proving an entrepreneurial spirit since early college."',
+        'exp.1.desc': '"Founded and built the Anthropic Stock trading education system from scratch. Through structured market-analysis curricula and hands-on mentorship, I guided 200 students through 2026 to read market opportunities with greater confidence, discipline, and independence."',
 
-        'exp.2.date': 'Nov - Dec 2023',
-        'exp.2.title': 'Software Testing Intern',
-        'exp.2.company': 'PT. SOCFIN INDONESIA',
-        'exp.2.loc': 'Medan, North Sumatra',
-        'exp.2.desc': '"Testing internal company applications, identifying bugs & errors, and coordinating with the developer team to optimize systems."',
+        'exp.2.date': '2021 - Present',
+        'exp.2.title': 'Owner & SIPLAH Vendor',
+        'exp.2.company': 'UMIJIDDAN ELEKTRONIK',
+        'exp.2.loc': 'Deli Serdang, North Sumatra',
+        'exp.2.desc': '"Founded and managed an electronics SIPLAH vendor. Proving an entrepreneurial spirit since early college."',
 
-        'exp.3.date': 'Dec 2021 - Nov 2022',
-        'exp.3.title': 'Programming Instructor',
-        'exp.3.company': 'HAXORS',
-        'exp.3.loc': 'UIN North Sumatra',
-        'exp.3.desc': '"Teaching programming, discussing web & app development, and collaborating on debugging and problem solving."',
+        'exp.3.date': 'Nov - Dec 2023',
+        'exp.3.title': 'Software Testing Intern',
+        'exp.3.company': 'PT. SOCFIN INDONESIA',
+        'exp.3.loc': 'Medan, North Sumatra',
+        'exp.3.desc': '"Testing internal company applications, identifying bugs & errors, and coordinating with the developer team to optimize systems."',
+
+        'exp.4.date': 'Dec 2021 - Nov 2022',
+        'exp.4.title': 'Programming Instructor',
+        'exp.4.company': 'HAXORS',
+        'exp.4.loc': 'UIN North Sumatra',
+        'exp.4.desc': '"Teaching programming, discussing web & app development, and collaborating on debugging and problem solving."',
 
         'edu.index': 'ACADEMIC // EDUCATION',
         'edu.title': 'Education',
@@ -382,25 +394,29 @@ const I18n = {
 
     apply(isSwitch = false) {
         document.documentElement.lang = this.lang;
-        document.title = this.t('meta.title');
+        const metaTitle = this.t('meta.title');
+        if (document.title !== metaTitle) document.title = metaTitle;
 
-        document.querySelectorAll('[data-i18n]').forEach(el => {
-            const key = el.getAttribute('data-i18n');
-            const val = this.t(key);
-            if (val !== undefined) el.textContent = val;
-        });
+        // Skip touching ~95 text nodes on cold Indonesian boot (HTML is already natively in ID!)
+        if (isSwitch || this.lang !== 'id') {
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                const val = this.t(key);
+                if (val !== undefined && el.textContent !== val) el.textContent = val;
+            });
 
-        document.querySelectorAll('[data-i18n-html]').forEach(el => {
-            const key = el.getAttribute('data-i18n-html');
-            const val = this.t(key);
-            if (val !== undefined) el.innerHTML = val;
-        });
+            document.querySelectorAll('[data-i18n-html]').forEach(el => {
+                const key = el.getAttribute('data-i18n-html');
+                const val = this.t(key);
+                if (val !== undefined && el.innerHTML !== val) el.innerHTML = val;
+            });
 
-        document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
-            const key = el.getAttribute('data-i18n-placeholder');
-            const val = this.t(key);
-            if (val !== undefined) el.setAttribute('placeholder', val);
-        });
+            document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+                const key = el.getAttribute('data-i18n-placeholder');
+                const val = this.t(key);
+                if (val !== undefined && el.getAttribute('placeholder') !== val) el.setAttribute('placeholder', val);
+            });
+        }
 
         document.querySelectorAll('.jp-lang-switch').forEach(sw => {
             sw.setAttribute('data-active-lang', this.lang);
