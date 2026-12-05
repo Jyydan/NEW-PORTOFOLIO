@@ -1,13 +1,13 @@
-const CACHE_NAME = 'jj-portfolio-v5.0';
+const CACHE_NAME = 'jj-portfolio-v5.1';
 const CORE_ASSETS = [
   './',
   './index.html',
-  './css/style.css?v=5.0',
-  './js/firebase-config.js?v=5.0',
-  './js/i18n.js?v=5.0',
-  './js/data.js?v=5.0',
-  './js/app.js?v=5.0',
-  './js/admin.js?v=5.0',
+  './css/style.css?v=5.1',
+  './js/firebase-config.js?v=5.1',
+  './js/i18n.js?v=5.1',
+  './js/data.js?v=5.1',
+  './js/app.js?v=5.1',
+  './js/admin.js?v=5.1',
   './images/logo-nav.png',
   './images/icon-192.png',
   './manifest.json'
